@@ -342,7 +342,7 @@ function Board({ ctx, positions, compact, share }: { ctx: GameContext; positions
                   <button key={o.marketId} onClick={() => setPick(i)} className={`rounded-md border px-2.5 py-1.5 text-sm font-semibold ${i === pick ? "border-amber text-amber" : "border-line text-mute"}`}>{o.label}</button>
                 ))}
               </div>
-              <span className="text-mute">at kickoff</span>
+              <span className="text-mute">{isPre ? "at today's price" : "at kickoff"}</span>
             </div>
           )}
 
