@@ -110,6 +110,14 @@ function Board({ ctx, positions, compact, share }: { ctx: GameContext; positions
   const pauseUntil = useRef(0);
   const lastSwingSeen = useRef<string | null>(null);
   const [flash, setFlash] = useState<{ id: string; up: boolean } | null>(null);
+  const [alerts, setAlerts] = useState(false);
+  useEffect(() => { try { setAlerts(typeof Notification !== "undefined" && Notification.permission === "granted" && localStorage.getItem("sideline-alerts") === "1"); } catch { /* ignore */ } }, []);
+  const toggleAlerts = async () => {
+    if (alerts) { setAlerts(false); try { localStorage.setItem("sideline-alerts", "0"); } catch {} return; }
+    if (typeof Notification === "undefined") return;
+    const p = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
+    if (p === "granted") { setAlerts(true); try { localStorage.setItem("sideline-alerts", "1"); } catch {} }
+  };
   const head = cursor ?? to;
 
   useEffect(() => {
@@ -142,8 +150,14 @@ function Board({ ctx, positions, compact, share }: { ctx: GameContext; positions
     if (first) return;
     const up = holdings[0]?.side === "NO" ? moment.delta < 0 : moment.delta > 0;
     setFlash({ id: moment.play.id, up });
+    if (isLive && alerts && typeof Notification !== "undefined" && Notification.permission === "granted" && document.hidden) {
+      const h = holdings[0];
+      const usdMove = h ? (h.side === "YES" ? moment.delta : -moment.delta) * h.contracts : 0;
+      try { new Notification(`${usdMove >= 0 ? "+" : "−"}$${Math.abs(usdMove).toFixed(2)} · ${g?.name ?? ctx.title}`, { body: moment.play.text.slice(0, 140), icon: "/icon.svg", tag: moment.play.id }); } catch { /* ignore */ }
+    }
     const id = setTimeout(() => setFlash(null), 1700);
     return () => clearTimeout(id);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [moment, holdings, isPost, cursor]);
 
   // ---------- money at head ----------
@@ -213,6 +227,7 @@ function Board({ ctx, positions, compact, share }: { ctx: GameContext; positions
         <div className="flex items-center gap-3">
           <span className="rounded-md border border-line px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-mute">{LEAGUE_NAME[ctx.league] ?? ctx.league.toUpperCase()}</span>
           {isLive && <span className="flex items-center gap-1.5 text-[12px] font-bold text-down"><span className="live-dot h-2 w-2 rounded-full bg-down" />LIVE</span>}
+          {isLive && <button onClick={toggleAlerts} className={`rounded-md border px-2 py-0.5 text-[11px] ${alerts ? "border-up/50 text-up" : "border-line text-mute hover:text-ink"}`}>{alerts ? "Swing alerts on" : "Alert me on swings"}</button>}
           {isPost && <span className="text-[12px] font-semibold text-amber">{cursor !== undefined && cursor < to ? "REPLAY" : "FINAL"}</span>}
           {!isLive && !isPost && <span className="text-[12px] text-mute">Starts {new Date(ctx.beginAt * 1000).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}</span>}
         </div>
