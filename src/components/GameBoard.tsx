@@ -151,8 +151,8 @@ function Board({ ctx, positions, compact }: { ctx: GameContext; positions?: Posi
 
   // play state at head
   const playAtHead: Play | undefined = useMemo(() => [...ctx.plays].reverse().find((p) => p.t <= head), [ctx.plays, head]);
-  const score = isPost && cursor !== undefined && cursor < to && playAtHead
-    ? { away: playAtHead.awayScore, home: playAtHead.homeScore }
+  const score = isPost && cursor !== undefined && cursor < to
+    ? { away: playAtHead?.awayScore ?? 0, home: playAtHead?.homeScore ?? 0 }
     : { away: Number(g?.away.score ?? 0), home: Number(g?.home.score ?? 0) };
 
   const lines: Line[] = outcomes.map((o, i) => ({
@@ -222,6 +222,12 @@ function Board({ ctx, positions, compact }: { ctx: GameContext; positions?: Posi
             <h3 className="display text-2xl">{ctx.title}</h3>
           )}
 
+          {holdings.length > 0 && (
+            <div className="mt-3 flex items-baseline justify-between rounded-lg border border-line bg-bg/60 px-3 py-2 lg:hidden">
+              <span className="text-[11px] uppercase tracking-wider text-mute">{positions?.length ? "Your money" : `$${stake} on ${holdings[0].label}`}</span>
+              <span className="num"><b className="text-lg">{usd(valueNow)}</b> <span className={pnl >= 0 ? "text-up" : "text-down"}>{usd(pnl, true)}</span></span>
+            </div>
+          )}
           <div className="mt-4">
             {outcomes.length ? (
               <PriceChart lines={lines} swings={swings} from={from} to={to} cursor={isPost ? head : undefined} height={compact ? 190 : 250}
@@ -286,9 +292,9 @@ function Board({ ctx, positions, compact }: { ctx: GameContext; positions?: Posi
                     <li key={s.play.id} onClick={() => { setPlaying(false); setCursor(isPost ? s.play.t + 1 : undefined); }}
                       className={`flex cursor-pointer items-center gap-3 px-3 py-2 text-[13px] transition hover:bg-panel2 ${past ? "" : "opacity-35"} ${moment?.play.id === s.play.id ? "bg-panel2" : ""}`}>
                       <span className="num w-16 shrink-0 text-[11px] text-dim">{periodName(ctx.league, s.play.period)} {s.play.clock}</span>
-                      <span className="min-w-0 flex-1 truncate">{s.play.text}</span>
+                      <span className="line-clamp-2 min-w-0 flex-1 sm:line-clamp-1">{s.play.text}</span>
                       <span className={`num shrink-0 font-semibold ${s.delta >= 0 ? "text-up" : "text-down"}`}>{s.delta >= 0 ? "+" : "−"}{Math.abs(Math.round(s.delta * 100))}¢</span>
-                      {h0 && <span className={`num w-20 shrink-0 text-right ${effect >= 0 ? "text-up" : "text-down"}`}>{usd(effect, true)}</span>}
+                      {h0 && <span className={`num hidden w-20 shrink-0 text-right sm:inline ${effect >= 0 ? "text-up" : "text-down"}`}>{usd(effect, true)}</span>}
                     </li>
                   );
                 })}

@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { PricePoint, Swing } from "@/lib/types";
 
 export interface Line { id: string; label: string; color: string; series: PricePoint[]; dashed?: boolean; dotted?: boolean; focus?: boolean }
@@ -20,10 +20,23 @@ export default function PriceChart({ lines, swings = [], from, to, cursor, heigh
   const W = 1000, H = height, PADL = 8, PADR = 46, PADT = 14, PADB = 22;
   const ref = useRef<SVGSVGElement>(null);
   const [hover, setHover] = useState<number | null>(null);
+  const [sx, setSx] = useState(1);
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    const ro = new ResizeObserver(() => { const w = el.getBoundingClientRect().width; if (w) setSx(W / w); });
+    ro.observe(el); return () => ro.disconnect();
+  }, []);
   const head = cursor ?? to;
   const x = (t: number) => PADL + ((t - from) / Math.max(1, to - from)) * (W - PADL - PADR);
   const y = (p: number) => PADT + (1 - p) * (H - PADT - PADB);
 
+  const ghosts = useMemo(() => cursor == null ? [] : lines.filter((l) => !l.dashed && !l.dotted).map((l) => {
+    const pts = l.series.filter((p) => p.t >= from && p.t <= to);
+    let d = "";
+    pts.forEach((p, i) => { d += (i ? "L" : "M") + x(p.t).toFixed(1) + "," + y(p.p).toFixed(1) + (i < pts.length - 1 ? "H" + x(pts[i + 1].t).toFixed(1) : ""); });
+    return { l, d };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [lines, from, to, cursor == null, H]);
   const paths = useMemo(() => lines.map((l) => {
     const pts = l.series.filter((p) => p.t >= from && p.t <= head);
     if (!pts.length) return { l, d: "", area: "", last: undefined as PricePoint | undefined };
@@ -64,9 +77,9 @@ export default function PriceChart({ lines, swings = [], from, to, cursor, heigh
         {ticks.map((t) => (
           <g key={t}>
             <line x1={PADL} x2={W - PADR} y1={y(t)} y2={y(t)} stroke="#1d2530" strokeDasharray={t === 0.5 ? "0" : "3 5"} />
-            <text x={W - PADR + 6} y={y(t) + 4} fill="#56616d" fontSize="11" className="num">{Math.round(t * 100)}¢</text>
           </g>
         ))}
+        {ghosts.map(({ l, d }) => d && <path key={"gh" + l.id} d={d} fill="none" stroke={l.color} strokeOpacity=".13" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />)}
         {paths.map(({ l, d, area }) => (
           <g key={l.id}>
             {l.focus && area && <path d={area} fill={`url(#g-${l.id})`} />}
@@ -80,13 +93,13 @@ export default function PriceChart({ lines, swings = [], from, to, cursor, heigh
           return (
             <g key={s.play.id} className="cursor-pointer" onClick={() => onPickSwing?.(s)}>
               <line x1={cx} x2={cx} y1={y(s.before)} y2={cy} stroke={up ? "#1fe08f" : "#ff4d5e"} strokeWidth={active ? 3 : 2} vectorEffect="non-scaling-stroke" />
-              <circle cx={cx} cy={cy} r={active ? 7 : 5} fill={up ? "#1fe08f" : "#ff4d5e"} stroke="#07090c" strokeWidth="2" />
+              <ellipse cx={cx} cy={cy} rx={(active ? 7 : 5) * sx} ry={active ? 7 : 5} fill={up ? "#1fe08f" : "#ff4d5e"} stroke="#07090c" strokeWidth="2" vectorEffect="non-scaling-stroke" />
             </g>
           );
         })}
         {paths.filter(({ l }) => !l.dashed && !l.dotted).map(({ l, last }) => last && (
           <g key={l.id + "end"}>
-            <circle cx={x(Math.min(head, to))} cy={y(last.p)} r={l.focus ? 4.5 : 3} fill={l.color} />
+            <ellipse cx={x(Math.min(head, to))} cy={y(last.p)} rx={(l.focus ? 4.5 : 3) * sx} ry={l.focus ? 4.5 : 3} fill={l.color} />
           </g>
         ))}
         {kalshi.map((k, i) => (
@@ -97,6 +110,9 @@ export default function PriceChart({ lines, swings = [], from, to, cursor, heigh
         {cursor != null && cursor < to && <line x1={x(cursor)} x2={x(cursor)} y1={PADT} y2={H - PADB} stroke="#ffb547" strokeOpacity=".6" strokeDasharray="2 4" />}
         {hoverT != null && <line x1={hover!} x2={hover!} y1={PADT} y2={H - PADB} stroke="#8592a0" strokeOpacity=".35" />}
       </svg>
+      {ticks.map((t) => (
+        <span key={t} className="num pointer-events-none absolute right-0 -translate-y-1/2 text-[10px] text-dim" style={{ top: `${(y(t) / H) * 100}%` }}>{Math.round(t * 100)}¢</span>
+      ))}
       {hoverT != null && (
         <div className="pointer-events-none absolute top-1 rounded-md border border-line bg-panel2/95 px-2 py-1 text-[11px] num text-mute" style={{ left: `${Math.min(80, (hover! / W) * 100)}%` }}>
           {new Date(hoverT * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
