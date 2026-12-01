@@ -43,6 +43,21 @@ export default function WalletPage({ params }: { params: Promise<{ addr: string 
   const liveCount = games.filter((g) => g.isLive).length;
   const current = sel ?? games[0]?.eventId ?? null;
 
+  // discovery: upcoming games in the leagues and for the teams this wallet follows
+  const [slate, setSlate] = useState<{ upcoming: { eventId: string; title: string; league: string; beginAt: number; outcomes: { label: string; price?: number }[] }[] } | null>(null);
+  useEffect(() => { fetch("/api/slate").then((r) => r.json()).then(setSlate).catch(() => undefined); }, []);
+  const discover = useMemo(() => {
+    if (!slate?.upcoming || !data) return [];
+    const held = new Set((data.games ?? []).map((g) => g.eventId));
+    const leagues = new Set((data.games ?? []).map((g) => g.league).filter(Boolean));
+    const teams = (data.games ?? []).flatMap((g) => g.title.split(/\s+vs\.?\s+/i)).map((t) => t.replace(/\b(FC|CF|AFC)\b/g, "").trim().toLowerCase()).filter((t) => t.length > 2);
+    return slate.upcoming
+      .filter((e) => !held.has(e.eventId) && leagues.has(e.league))
+      .map((e) => ({ ...e, team: teams.find((t) => e.title.toLowerCase().includes(t)) }))
+      .sort((a, b) => Number(!!b.team) - Number(!!a.team) || a.beginAt - b.beginAt)
+      .slice(0, 8);
+  }, [slate, data]);
+
   return (
     <main className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
       <Nav />
@@ -95,6 +110,23 @@ export default function WalletPage({ params }: { params: Promise<{ addr: string 
             </div>
           )}
         </>
+      )}
+
+      {discover.length > 0 && (
+        <section className="mt-10">
+          <h2 className="display text-xl">Next up for this wallet</h2>
+          <p className="mt-1 text-sm text-mute">Upcoming games in the leagues and for the teams it already follows.</p>
+          <div className="mt-3 flex gap-3 overflow-x-auto pb-2">
+            {discover.map((e) => (
+              <Link key={e.eventId} href={`/g/${e.eventId}`} className="w-64 shrink-0 rounded-xl border border-line bg-panel p-3 hover:border-amber/60">
+                <div className="flex justify-between text-[11px] uppercase tracking-wider text-mute"><span>{LEAGUE_NAME[e.league] ?? e.league}</span><span>{kickoff(e.beginAt)}</span></div>
+                <div className="mt-1 line-clamp-1 font-semibold">{e.title}</div>
+                {e.team && <div className="mt-1 text-[11px] text-amber">You follow {e.team.replace(/\b\w/g, (c) => c.toUpperCase())}</div>}
+                <div className="mt-2 flex gap-2">{e.outcomes.slice(0, 3).map((o) => <span key={o.label} className="rounded-md bg-panel2 px-2 py-1 text-[12px] num"><span className="text-mute">{o.label.split(" ").at(-1)}</span> {o.price != null ? Math.round(o.price * 100) + "¢" : "—"}</span>)}</div>
+              </Link>
+            ))}
+          </div>
+        </section>
       )}
 
       {other.length > 0 && (
