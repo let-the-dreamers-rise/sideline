@@ -1,26 +1,50 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-bg: #07090c;
+  --color-panel: #0d1116;
+  --color-panel2: #121820;
+  --color-line: #1d2530;
+  --color-ink: #e9eef3;
+  --color-mute: #8592a0;
+  --color-dim: #56616d;
+  --color-up: #1fe08f;
+  --color-down: #ff4d5e;
+  --color-amber: #ffb547;
+  --color-sky: #6cb6ff;
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: "Archivo Black", "Archivo", ui-sans-serif, system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html, body { background: var(--color-bg); color: var(--color-ink); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.display { font-family: var(--font-display); letter-spacing: -0.02em; }
+
+.stadium {
+  background:
+    radial-gradient(1200px 500px at 15% -10%, rgba(255,181,71,0.10), transparent 60%),
+    radial-gradient(900px 400px at 90% -20%, rgba(108,182,255,0.10), transparent 60%),
+    var(--color-bg);
+}
+.grain::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .05; z-index: 50;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+@keyframes flashDown { 0% { box-shadow: 0 0 0 0 rgba(255,77,94,.0); background-color: rgba(255,77,94,.28);} 100% { box-shadow: 0 0 0 0 rgba(255,77,94,0); background-color: transparent; } }
+@keyframes flashUp { 0% { background-color: rgba(31,224,143,.24);} 100% { background-color: transparent; } }
+.flash-down { animation: flashDown 1.6s ease-out; }
+.flash-up { animation: flashUp 1.6s ease-out; }
+@keyframes pulseDot { 0%,100% { opacity: 1; transform: scale(1);} 50% { opacity: .35; transform: scale(.8);} }
+.live-dot { animation: pulseDot 1.2s ease-in-out infinite; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px);} to { opacity: 1; transform: none; } }
+.rise { animation: rise .45s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes shake { 0%,100%{transform:none} 20%{transform:translateX(-3px)} 40%{transform:translateX(3px)} 60%{transform:translateX(-2px)} 80%{transform:translateX(2px)} }
+.shake { animation: shake .45s ease-in-out; }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+.wallet-adapter-button { font-family: var(--font-sans) !important; height: 40px !important; border-radius: 10px !important; font-size: 14px !important; }
+.wallet-adapter-button-trigger { background: #1a2230 !important; border: 1px solid var(--color-line) !important; }
+input:focus { outline: none; }
+::selection { background: rgba(255,181,71,.35); }

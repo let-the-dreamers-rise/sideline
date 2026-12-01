@@ -1,36 +1,27 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sideline
 
-## Getting Started
+**Your game day, across every market you hold.**
 
-First, run the development server:
+Sideline is the live game-day screen for prediction-market positions on Solana. Paste any wallet (or connect yours) and every open sports position appears next to its live game. Every play that moves the price is tied to that play, explained in one line, and checked against two independent opinions (Kalshi's price and the ESPN win-probability model). Your exit is one tap away as a real, unsigned Solana transaction built on Jupiter.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Built for the Solana Foundation's Request for Startups item **"Game-day mode for prediction markets"**.
+
+## What's real
+- **Positions:** Jupiter Prediction API (Polymarket liquidity, settled on Solana), read for any wallet.
+- **Prices:** Jupiter live prices; Polymarket CLOB minute history for charts and replays.
+- **Second opinion:** Kalshi public market data for the same game, live and minute history.
+- **Third opinion + plays:** ESPN play-by-play with wallclock timestamps and model win probability.
+- **Exits:** `DELETE /positions/{pubkey}` on Jupiter builds the real sell transaction; the owner signs in their wallet and it is submitted via `POST /execute`.
+- **Explanations:** Claude (via Vercel AI Gateway) writes one plain line per swing; a deterministic fallback keeps it working without a key.
+
+## How swings are attributed
+For each play, Sideline compares the outcome's price 30 s before the play's wallclock with the price 90 s after it, boosts plays that are scoring or turnover events and plays whose ESPN win-probability moved, and keeps one play per ~100 s cluster. See `src/lib/swings.ts`.
+
+## Run
 ```
+npm install
+npm run dev
+```
+Optional env: `JUP_API_KEY` (higher Jupiter rate limit), `AI_GATEWAY_API_KEY` (Claude lines outside Vercel), `NEXT_PUBLIC_RPC_URL`.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Not financial advice. Sideline never trades on its own.
