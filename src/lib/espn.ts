@@ -121,7 +121,7 @@ export async function summary(league: string, espnId: string, live = true): Prom
     const type = p.type?.text ?? "";
     let text: string = p.text ?? p.shortText ?? type;
     if (!text) continue;
-    if (/^(Timeout|Official Timeout|End Period|End of Game|End of Half|Two-minute warning|Start Period|End Of Period)$/i.test(type) || /Official Timeout/i.test(text)) continue;
+    if (/^(Timeout|Official Timeout|End Period|End of Game|End of Half|Two-minute warning|Start Period|End Of Period|Start Delay|End Delay|Halftime|Kickoff|Start 2nd Half|End Regular Time)$/i.test(type) || /Official Timeout/i.test(text)) continue;
     text = text.replace(/\s+/g, " ").trim();
     if (typeof p.awayScore === "number") { lastAway = p.awayScore; lastHome = p.homeScore; }
     else if (p.scoringPlay && typeof p.text === "string") {
