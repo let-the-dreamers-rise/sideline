@@ -25,7 +25,9 @@ function youPrice(series: PricePoint[], t: number, side: "YES" | "NO", fallback:
   return side === "YES" ? p : 1 - p;
 }
 
-export default function GameBoard({ eventId, positions, compact }: { eventId: string; positions?: Position[]; compact?: boolean }) {
+export interface ShareState { t?: number; pick?: number; stake?: number }
+
+export default function GameBoard({ eventId, positions, compact, share }: { eventId: string; positions?: Position[]; compact?: boolean; share?: ShareState }) {
   const [ctx, setCtx] = useState<GameContext | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const markets = useMemo(() => (positions ?? []).map((p) => p.marketId).join(","), [positions]);
@@ -52,7 +54,7 @@ export default function GameBoard({ eventId, positions, compact }: { eventId: st
 
   if (err && !ctx) return <div className="rounded-2xl border border-line bg-panel p-6 text-mute">Couldn&apos;t load this game: {err}</div>;
   if (!ctx) return <Skeleton />;
-  return <Board ctx={ctx} positions={positions} compact={compact} />;
+  return <Board ctx={ctx} positions={positions} compact={compact} share={share} />;
 }
 
 function Skeleton() {
@@ -65,7 +67,7 @@ function Skeleton() {
   );
 }
 
-function Board({ ctx, positions, compact }: { ctx: GameContext; positions?: Position[]; compact?: boolean }) {
+function Board({ ctx, positions, compact, share }: { ctx: GameContext; positions?: Position[]; compact?: boolean; share?: ShareState }) {
   const g = ctx.game;
   const isPost = g?.status === "post";
   const isLive = g?.status === "in" || ctx.isLive;
@@ -77,8 +79,8 @@ function Board({ ctx, positions, compact }: { ctx: GameContext; positions?: Posi
   const to = isPost ? Math.max(...allT, from + 60) : Math.max(now, ...allT);
 
   // ---------- holdings: real positions, or a what-if stake ----------
-  const [stake, setStake] = useState(100);
-  const [pick, setPick] = useState(0);
+  const [stake, setStake] = useState(share?.stake ?? 100);
+  const [pick, setPick] = useState(share?.pick ?? 0);
   const holdings: Holding[] = useMemo(() => {
     if (positions?.length) {
       return positions.map((p) => ({ key: p.pubkey, marketId: p.marketId, label: p.label, side: p.side, contracts: p.contracts, cost: p.costUsd, position: p }));
@@ -94,7 +96,14 @@ function Board({ ctx, positions, compact }: { ctx: GameContext; positions?: Posi
   const swings: Swing[] = useMemo(() => focus?.swings ?? [], [focus]);
 
   // ---------- replay head ----------
-  const [cursor, setCursor] = useState<number | undefined>(isPost ? from : undefined);
+  const [cursor, setCursor] = useState<number | undefined>(isPost ? (share?.t && share.t > from && share.t <= to ? share.t : from) : undefined);
+  const [copied, setCopied] = useState(false);
+  const shareMoment = () => {
+    const u = new URL(`/g/${ctx.eventId}`, window.location.origin);
+    if (isPost && moment) u.searchParams.set("t", String(moment.play.t + 1));
+    if (!positions?.length) { u.searchParams.set("pick", String(pick)); u.searchParams.set("stake", String(stake)); }
+    navigator.clipboard?.writeText(u.toString()).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1800); }).catch(() => window.prompt("Copy this link", u.toString()));
+  };
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const raf = useRef<number | null>(null);
@@ -210,7 +219,7 @@ function Board({ ctx, positions, compact }: { ctx: GameContext; positions?: Posi
         <div className="text-[12px] text-mute num">{g?.status === "in" ? g.detail : isPost && playAtHead && cursor !== undefined && cursor < to ? `${periodName(ctx.league, playAtHead.period)} ${playAtHead.clock}` : g?.detail}</div>
       </header>
 
-      <div className="grid gap-0 lg:grid-cols-[1fr_340px]">
+      <div className={`grid gap-0 ${compact ? "" : "lg:grid-cols-[1fr_340px]"}`}>
         <div className="min-w-0 p-4 sm:p-5">
           {g ? (
             <div className="flex items-center justify-between gap-4">
@@ -223,7 +232,7 @@ function Board({ ctx, positions, compact }: { ctx: GameContext; positions?: Posi
           )}
 
           {holdings.length > 0 && (
-            <div className="mt-3 flex items-baseline justify-between rounded-lg border border-line bg-bg/60 px-3 py-2 lg:hidden">
+            <div className={`mt-3 flex items-baseline justify-between rounded-lg border border-line bg-bg/60 px-3 py-2 ${compact ? "" : "lg:hidden"}`}>
               <span className="text-[11px] uppercase tracking-wider text-mute">{positions?.length ? "Your money" : `$${stake} on ${holdings[0].label}`}</span>
               <span className="num"><b className="text-lg">{usd(valueNow)}</b> <span className={pnl >= 0 ? "text-up" : "text-down"}>{usd(pnl, true)}</span></span>
             </div>
@@ -274,6 +283,7 @@ function Board({ ctx, positions, compact }: { ctx: GameContext; positions?: Posi
                 <div className="mt-2 flex items-center gap-2 text-[11px] text-dim">
                   <span className="rounded bg-panel2 px-1.5 py-0.5">{lines2[moment.play.id] ? "Claude" : "Sideline"}</span>
                   <span className="num">{focus?.label} {cents(moment.before)} → {cents(moment.after)}</span>
+                  <button onClick={shareMoment} className="ml-auto rounded border border-line px-2 py-0.5 text-mute hover:border-amber hover:text-amber">{copied ? "Link copied" : "Share this moment"}</button>
                 </div>
               </div>
             ) : (
@@ -304,7 +314,7 @@ function Board({ ctx, positions, compact }: { ctx: GameContext; positions?: Posi
         </div>
 
         {/* right rail: your money */}
-        <aside className="border-t border-line p-4 sm:p-5 lg:border-l lg:border-t-0">
+        <aside className={`border-t border-line p-4 sm:p-5 ${compact ? "" : "lg:border-l lg:border-t-0"}`}>
           <div className="text-[11px] uppercase tracking-wider text-mute">{positions?.length ? "Your positions" : "What if you held"}</div>
           {!positions?.length && outcomes.length > 0 && (
             <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">

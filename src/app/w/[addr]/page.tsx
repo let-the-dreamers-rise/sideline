@@ -19,6 +19,7 @@ export default function WalletPage({ params }: { params: Promise<{ addr: string 
   const [data, setData] = useState<WalletResp | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [sel, setSel] = useState<string | null>(null);
+  const [all, setAll] = useState(false);
 
   useEffect(() => {
     if (addr !== "demo") return;
@@ -88,12 +89,20 @@ export default function WalletPage({ params }: { params: Promise<{ addr: string 
       {games.length > 0 && (
         <>
           <div className="mt-8 flex gap-2 overflow-x-auto pb-1">
+            {games.length > 1 && (
+              <button onClick={() => setAll((v) => !v)}
+                className={`w-40 shrink-0 rounded-xl border p-3 text-left transition ${all ? "border-amber bg-panel2" : "border-line bg-panel hover:border-amber/50"}`}>
+                <div className="text-[11px] uppercase tracking-wider text-amber">Game day</div>
+                <div className="mt-1 font-semibold">All {games.length} games</div>
+                <div className="mt-1 text-[12px] text-mute">every board at once</div>
+              </button>
+            )}
             {games.map((g) => {
               const v = g.positions.reduce((a, p) => a + p.valueUsd, 0);
               const pl = g.positions.reduce((a, p) => a + p.pnlUsd, 0);
               return (
-                <button key={g.eventId} onClick={() => setSel(g.eventId)}
-                  className={`w-60 shrink-0 rounded-xl border p-3 text-left transition ${g.eventId === current ? "border-amber bg-panel2" : "border-line bg-panel hover:border-amber/50"}`}>
+                <button key={g.eventId} onClick={() => { setSel(g.eventId); setAll(false); }}
+                  className={`w-60 shrink-0 rounded-xl border p-3 text-left transition ${g.eventId === current && !all ? "border-amber bg-panel2" : "border-line bg-panel hover:border-amber/50"}`}>
                   <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-mute">
                     <span>{LEAGUE_NAME[g.league ?? ""] ?? g.league}</span>
                     {g.isLive ? <span className="flex items-center gap-1 text-down"><span className="live-dot h-1.5 w-1.5 rounded-full bg-down" />live</span> : <span>{kickoff(g.beginAt)}</span>}
@@ -104,7 +113,12 @@ export default function WalletPage({ params }: { params: Promise<{ addr: string 
               );
             })}
           </div>
-          {current && (
+          {all && (
+            <div className="mt-4 grid gap-4 lg:grid-cols-2">
+              {games.map((g) => <GameBoard key={"all" + g.eventId} eventId={g.eventId} positions={g.positions} compact />)}
+            </div>
+          )}
+          {current && !all && (
             <div className="mt-4">
               <GameBoard key={current} eventId={current} positions={games.find((g) => g.eventId === current)!.positions} />
             </div>
