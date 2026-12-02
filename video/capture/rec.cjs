@@ -1,0 +1,34 @@
+// Records the real /app replay with a CDP screencast (sharp JPEG frames with timestamps), then builds a CFR mp4.
+const { page, settle, BASE, chromium } = require('./capture.cjs');
+const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
+(async () => {
+  const [, , url = '/app', name = 'replay', secs = '62', dsf = '1'] = process.argv;
+  const dir = path.join(__dirname, 'frames_' + name); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir);
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: +dsf });
+  const p = await ctx.newPage();
+  const { CSS } = require('./capture.cjs');
+  await p.route('**/fonts.googleapis.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/css', body: CSS }));
+  await p.route('**/a.espncdn.com/**', (r) => r.abort());
+  await p.goto(BASE + url, { waitUntil: 'domcontentloaded' });
+  await settle(p, 14000);
+  await p.addStyleTag({ content: 'img[src*="espncdn"]{visibility:hidden} html{zoom:' + (process.env.ZOOM || 1) + '}' });
+  await p.waitForTimeout(800);
+  const btn = p.locator('button', { hasText: 'Replay this game' }).first();
+  await btn.evaluate((e) => { const s = e.closest('section'); const box = e.closest('.rounded-2xl') || s; box.scrollIntoView({ block: 'start' }); window.scrollBy(0, -8); });
+  await p.waitForTimeout(1200);
+  const cdp = await ctx.newCDPSession(p);
+  const frames = [];
+  cdp.on('Page.screencastFrame', async (f) => { frames.push({ t: f.metadata.timestamp, d: f.data }); cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {}); });
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, everyNthFrame: 1, maxWidth: 1920 * +dsf, maxHeight: 1080 * +dsf });
+  await p.waitForTimeout(1500);
+  await btn.click();
+  await p.waitForTimeout(+secs * 1000);
+  await cdp.send('Page.stopScreencast');
+  await b.close();
+  const t0 = frames[0].t; let list = '';
+  frames.forEach((f, i) => { const fn = `f${String(i).padStart(5, '0')}.jpg`; fs.writeFileSync(path.join(dir, fn), Buffer.from(f.d, 'base64')); const next = frames[i + 1]; list += `file '${fn}'\nduration ${((next ? next.t : f.t + 0.04) - f.t).toFixed(4)}\n`; });
+  fs.writeFileSync(path.join(dir, 'list.txt'), list);
+  console.log('frames', frames.length, 'span', (frames.at(-1).t - t0).toFixed(1), 's');
+  execSync(`ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -vf "fps=30,scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p" -c:v libx264 -crf 14 -preset slow ../../public/clips/${name}.mp4`, { cwd: dir });
+})();
