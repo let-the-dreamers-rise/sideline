@@ -56,7 +56,7 @@ export default function Home() {
 
       <section className="mt-14">
         <div className="mb-3 flex items-end justify-between">
-          <h2 className="display text-3xl">{slate?.live?.length ? "Live right now" : "Watch a real game replay"}</h2>
+          <h2 className="display text-2xl">{slate?.live?.length ? "Live right now" : "Watch a real game replay"}</h2>
           <span className="text-[12px] text-dim">real prices · real plays · nothing simulated</span>
         </div>
         {hero ? <GameBoard eventId={hero} /> : <div className="h-80 animate-pulse rounded-2xl border border-line bg-panel" />}
@@ -68,7 +68,7 @@ export default function Home() {
 
       {replays.length > 0 && (
         <section className="mt-12">
-          <h2 className="display text-2xl">Replay last week&apos;s biggest games</h2>
+          <h2 className="display text-xl">Replay last week&apos;s biggest games</h2>
           <p className="mt-1 text-sm text-mute">Pick a side, press play, and watch what each play would have done to your money.</p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {replays.map((r) => (
@@ -104,7 +104,7 @@ export default function Home() {
 function Strip({ title, games, onPick, live }: { title: string; games: SlateGame[]; onPick?: (id: string) => void; live?: boolean }) {
   return (
     <section className="mt-12">
-      <h2 className="display text-2xl">{title}</h2>
+      <h2 className="display text-xl">{title}</h2>
       <div className="mt-4 flex gap-3 overflow-x-auto pb-2">
         {games.map((g) => {
           const inner = (
