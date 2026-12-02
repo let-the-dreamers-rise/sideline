@@ -29,7 +29,7 @@ export const ColdOpen: React.FC<{ dur: number }> = ({ dur }) => {
   return (
     <Stage glow={false}>
       <AbsoluteFill style={{ opacity: out, transform: `scale(${punch})` }}>
-        <div style={{ position: 'absolute', left: 200, top: 150, fontFamily: F.mono, fontSize: 22, letterSpacing: '0.16em', color: C.dim, opacity: tw(f, 10, 30), textTransform: 'uppercase' }}>
+        <div style={{ position: 'absolute', left: 200, top: 140, fontFamily: F.mono, fontSize: 30, letterSpacing: '0.12em', color: C.mute, opacity: tw(f, 4, 20), textTransform: 'uppercase' }}>
           {GAME.away} at {GAME.home} · {GAME.league} · {GAME.date} <span style={{ color: C.amber }}>· {f >= QUAKE_AT ? g.clock : 'live'}</span>
         </div>
         <div style={{ position: 'absolute', left: 200, top: 210 }}>
@@ -49,8 +49,8 @@ export const ColdOpen: React.FC<{ dur: number }> = ({ dur }) => {
 
 /* ───────────── S02 problem: three cards over a restless ticker ───────────── */
 export const PROBLEM_CARDS = [
-  { words: 'Your bet lives in a tab. The game lives on another screen.'.split(' '), accent: [10, 11] },
-  { words: 'The price jumps. Nothing tells you why.'.split(' '), accent: [6] },
+  { words: 'Your bet lives in a tab. The game is on another screen.'.split(' '), accent: [10, 11], sub: 'if you hold sports predictions on Solana' },
+  { words: "You're up $50. Nobody tells you which play did it.".split(' '), accent: [6, 7] },
   { words: 'By the time you find the exit, the moment is gone.'.split(' '), accent: [10] },
 ];
 export const Problem: React.FC<{ dur: number; card: number }> = ({ dur }) => {
@@ -63,7 +63,7 @@ export const Problem: React.FC<{ dur: number; card: number }> = ({ dur }) => {
       </AbsoluteFill>
       {PROBLEM_CARDS.map((c, i) => (
         <Sequence key={i} from={i * per} durationInFrames={per} layout="none">
-          <TitleCard words={c.words} accent={c.accent} dur={per} size={i === 0 ? 96 : 108} />
+          <TitleCard words={c.words} accent={c.accent} sub={c.sub} dur={per} size={i === 0 ? 96 : 104} />
         </Sequence>
       ))}
     </Stage>
@@ -156,6 +156,7 @@ export const SeismoScene: React.FC<{ dur: number }> = ({ dur }) => {
           <div style={{ marginTop: 44, fontFamily: F.mono, fontSize: 18, letterSpacing: '0.08em', color: C.dim }}>PLAYS THAT MOVED IT</div>
           {GOALS.map((g, i) => {
             const on = hits.includes(g);
+            if (!on) return null;
             return (
               <div key={i} style={{ marginTop: 16, display: 'flex', justifyContent: 'space-between', fontFamily: F.mono, fontSize: 22, color: on ? C.ink : C.dim, opacity: on ? 1 : 0.35 }}>
                 <span>{g.clock} · {fmtC(g.before)} → {fmtC(g.after)}</span>
@@ -180,38 +181,7 @@ export const SeismoScene: React.FC<{ dur: number }> = ({ dur }) => {
 };
 
 /* ───────────── S05 real app replay footage ───────────── */
-export const REPLAY_A = 463;
-export const Replay: React.FC<{ dur: number }> = ({ dur }) => {
-  const f = useCurrentFrame();
-  const inA = tw(f, 0, 20);
-  const push = interpolate(f, [0, dur], [0.8, 0.835], clamp);
-  const cut = tw(f, REPLAY_A - 6, REPLAY_A + 6);
-  const out = interpolate(f, [dur - 10, dur], [1, 0], clamp);
-  return (
-    <Stage>
-      <AbsoluteFill style={{ opacity: out }}>
-        <div style={{ position: 'absolute', left: 960 - 960 * push, top: 28 + (1 - inA) * 30, width: 1920, height: 1080, transform: `scale(${push})`, transformOrigin: '0 0', opacity: inA, borderRadius: 28, overflow: 'hidden', boxShadow: '0 40px 120px rgba(0,0,0,.6)', border: `2px solid ${C.line}` }}>
-          <Sequence durationInFrames={REPLAY_A + 6} layout="none">
-            <AbsoluteFill style={{ opacity: 1 - cut }}><OffthreadVideo src={staticFile('clips/replayz.mp4')} startFrom={36} muted /></AbsoluteFill>
-          </Sequence>
-          <Sequence from={REPLAY_A - 6} layout="none">
-            <AbsoluteFill style={{ opacity: cut }}><OffthreadVideo src={staticFile('clips/replayz.mp4')} startFrom={828} muted /></AbsoluteFill>
-          </Sequence>
-        </div>
-      </AbsoluteFill>
-      <Caption
-        y={952}
-        items={[
-          { from: 14, to: 200, kicker: 'the real app · Packers at Rams', text: 'Real prices. Real plays. Nothing simulated.' },
-          { from: 214, to: REPLAY_A - 10, text: 'Each price-moving play stops the clock and shows what it did to you.' },
-          { from: REPLAY_A + 8, to: dur - 12, text: <>Three opinions on every position: <span style={{ color: C.amber }}>Jupiter</span>, Kalshi and the ESPN model.</> },
-        ]}
-      />
-    </Stage>
-  );
-};
-
-/* ───────────── S06 wallet: paste any Solana wallet ───────────── */
+export const REPLAY_A = 330;
 type Cam = { f: number; cx: number; cy: number; z: number };
 const cam = (f: number, keys: Cam[]) => {
   let a = keys[0], b = keys[keys.length - 1];
@@ -220,15 +190,58 @@ const cam = (f: number, keys: Cam[]) => {
   const t = a.f === b.f ? 1 : interpolate(f, [a.f, b.f], [0, 1], { ...clamp, easing: EASE_MOVE });
   return { cx: lerp(a.cx, b.cx, t), cy: lerp(a.cy, b.cy, t), z: lerp(a.z, b.z, t) };
 };
+export const Replay: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const inA = tw(f, 0, 20);
+  const W = 0.82; // window scale
+  const cut = tw(f, REPLAY_A - 6, REPLAY_A + 6);
+  const out = interpolate(f, [dur - 10, dur], [1, 0], clamp);
+  // inner camera in footage pixels: wide, then onto the play card; after the cut, onto value + three opinions
+  const c = cam(f, [
+    { f: 0, cx: 960, cy: 540, z: 1 },
+    { f: 50, cx: 960, cy: 540, z: 1 },
+    { f: 90, cx: 690, cy: 732, z: 1.55 },
+    { f: REPLAY_A - 8, cx: 690, cy: 732, z: 1.55 },
+    { f: REPLAY_A - 7, cx: 960, cy: 540, z: 1 },
+    { f: REPLAY_A + 40, cx: 960, cy: 540, z: 1 },
+    { f: REPLAY_A + 80, cx: 1320, cy: 400, z: 1.6 },
+    { f: dur, cx: 1320, cy: 400, z: 1.62 },
+  ]);
+  return (
+    <Stage>
+      <AbsoluteFill style={{ opacity: out }}>
+        <div style={{ position: 'absolute', left: 960 - 960 * W, top: 24 + (1 - inA) * 30, width: 1920 * W, height: 1080 * W, opacity: inA, borderRadius: 26, overflow: 'hidden', boxShadow: '0 40px 120px rgba(0,0,0,.6)', border: `2px solid ${C.line}`, background: C.bg }}>
+          <div style={{ position: 'absolute', width: 1920, height: 1080, transformOrigin: '0 0', transform: `scale(${W}) translate(${960 - c.cx * c.z}px, ${540 - c.cy * c.z}px) scale(${c.z})` }}>
+            <Sequence durationInFrames={REPLAY_A + 6} layout="none">
+              <AbsoluteFill style={{ opacity: 1 - cut }}><OffthreadVideo src={staticFile('clips/replayz.mp4')} startFrom={180} muted /></AbsoluteFill>
+            </Sequence>
+            <Sequence from={REPLAY_A - 6} layout="none">
+              <AbsoluteFill style={{ opacity: cut }}><OffthreadVideo src={staticFile('clips/replayz.mp4')} startFrom={828} muted /></AbsoluteFill>
+            </Sequence>
+          </div>
+        </div>
+      </AbsoluteFill>
+      <Caption
+        y={930}
+        items={[
+          { from: 10, to: 84, kicker: 'the real app · NFL replay · Packers at Rams', text: 'Any finished game, any league. Real prices, real plays.' },
+          { from: 98, to: REPLAY_A - 10, text: 'Each play that moved the price stops the clock and shows what it did to you.' },
+          { from: REPLAY_A + 8, to: dur - 12, text: 'Kalshi and the ESPN model add a second and third opinion, where they cover the game.' },
+        ]}
+      />
+    </Stage>
+  );
+};
+
+/* ───────────── S06 wallet: paste any Solana wallet ───────────── */
 export const Wallet: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const { cx, cy, z } = cam(f, [
-    { f: 0, cx: 960, cy: 470, z: 0.86 },
-    { f: 40, cx: 960, cy: 470, z: 0.9 },
-    { f: 150, cx: 960, cy: 470, z: 0.9 },
-    { f: 185, cx: 1010, cy: 200, z: 1.5 },
-    { f: 300, cx: 1030, cy: 200, z: 1.52 },
-    { f: 335, cx: 1330, cy: 440, z: 1.55 },
+    { f: 0, cx: 960, cy: 470, z: 0.88 },
+    { f: 30, cx: 960, cy: 470, z: 0.9 },
+    { f: 125, cx: 1010, cy: 200, z: 1.5 },
+    { f: 235, cx: 1030, cy: 200, z: 1.52 },
+    { f: 270, cx: 1330, cy: 440, z: 1.55 },
     { f: dur, cx: 1330, cy: 450, z: 1.6 },
   ]);
   const inA = tw(f, 0, 22);
@@ -243,9 +256,9 @@ export const Wallet: React.FC<{ dur: number }> = ({ dur }) => {
       <CapScrim />
       <Caption
         items={[
-          { from: 14, to: 140, kicker: 'live wallet on mainnet', text: 'Paste any Solana wallet. No sign-up, no export.' },
-          { from: 160, to: 300, text: 'Open value, P&L and live games, updating as the plays land.' },
-          { from: 318, to: dur - 12, text: 'Every open position, synced to the game it depends on.' },
+          { from: 10, to: 110, kicker: 'a real wallet, live on mainnet', text: 'Paste any Solana wallet. No sign-up, no export.' },
+          { from: 124, to: 240, text: 'Open value, P&L and live games, updating as plays land.' },
+          { from: 256, to: dur - 12, text: 'Every open position, synced to the game it depends on.' },
         ]}
       />
     </Stage>
@@ -313,16 +326,17 @@ export const Exit: React.FC<{ dur: number }> = ({ dur }) => {
 /* ───────────── S08 why Solana / who / what next ───────────── */
 export const VISION_CARDS: { words: string[]; accent: number[]; sub?: string }[] = [
   { words: 'Polymarket positions settle on Solana through Jupiter.'.split(' '), accent: [4], sub: 'public · readable in one call · exitable with one signature' },
+  { words: 'Next: a push alert the second a play moves your money.'.split(' '), accent: [2, 3], sub: 'then every league, and every live event a market can follow' },
   { words: "Built for Solana's Request for Startups: game-day mode.".split(' '), accent: [6, 7], sub: 'live today: Polymarket via Jupiter · Kalshi as cross-check' },
   { words: 'Built by Ashwin Goyal.'.split(' '), accent: [2, 3], sub: 'solo builder · Mezo Buildathon winner' },
 ];
 export const Vision: React.FC<{ dur: number }> = ({ dur }) => {
-  const per = Math.round(dur / 3);
+  const per = Math.round(dur / VISION_CARDS.length);
   return (
     <Stage>
       {VISION_CARDS.map((c, i) => (
         <Sequence key={i} from={i * per} durationInFrames={per} layout="none">
-          <TitleCard words={c.words} accent={c.accent} sub={c.sub} dur={per} size={i === 2 ? 128 : 96} />
+          <TitleCard words={c.words} accent={c.accent} sub={c.sub} dur={per} size={i === VISION_CARDS.length - 1 ? 128 : 96} />
         </Sequence>
       ))}
     </Stage>
@@ -344,8 +358,8 @@ export const Outro: React.FC<{ dur: number }> = ({ dur }) => {
         <div style={{ marginTop: 40, fontFamily: F.serif, fontSize: 70, color: C.ink, opacity: b, transform: `translateY(${(1 - b) * 20}px)`, textAlign: 'center', lineHeight: 1.1 }}>
           Every play moves your money. <span style={{ fontStyle: 'italic', color: C.amber }}>Now you can see it.</span>
         </div>
-        <div style={{ marginTop: 54, fontFamily: F.mono, fontSize: 32, color: C.ink, opacity: c, padding: '14px 26px', border: `1px solid ${C.line}`, borderRadius: 14, background: C.panel }}>sideline-smoky.vercel.app</div>
-        <div style={{ marginTop: 26, fontFamily: F.mono, fontSize: 20, letterSpacing: '0.14em', color: C.dim, opacity: c }}>SOLANA PERPS & PREDICTION MARKETS HACKATHON · DEC 2026</div>
+        <div style={{ marginTop: 54, fontFamily: F.mono, fontSize: 48, color: C.ink, opacity: c, padding: '16px 32px', border: `1px solid ${C.line}`, borderRadius: 14, background: C.panel }}>sideline-smoky.vercel.app</div>
+        <div style={{ marginTop: 28, fontFamily: F.mono, fontSize: 26, letterSpacing: '0.12em', color: C.mute, opacity: c }}>SOLANA PERPS & PREDICTION MARKETS HACKATHON · DEC 2026</div>
       </AbsoluteFill>
     </Stage>
   );

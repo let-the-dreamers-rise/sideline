@@ -12,7 +12,7 @@ export const Stage: React.FC<{ children?: React.ReactNode; glow?: boolean }> = (
 );
 
 /** Bottom caption. Readable floor: ≥5% of frame height. */
-export const Caption: React.FC<{ items: { from: number; to: number; text: React.ReactNode; kicker?: string }[]; y?: number }> = ({ items, y = 948 }) => {
+export const Caption: React.FC<{ items: { from: number; to: number; text: React.ReactNode; kicker?: string }[]; y?: number }> = ({ items, y = 920 }) => {
   const f = useCurrentFrame();
   return (
     <>
@@ -22,8 +22,8 @@ export const Caption: React.FC<{ items: { from: number; to: number; text: React.
         const o = interpolate(f, [c.to, c.to + 10], [1, 0], clamp);
         return (
           <div key={i} style={{ position: 'absolute', left: 0, right: 0, top: y, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: a * o, transform: `translateY(${(1 - a) * 18}px)` }}>
-            {c.kicker && <div style={{ fontFamily: F.mono, fontSize: 20, letterSpacing: '0.18em', color: C.amber, textTransform: 'uppercase', marginBottom: 10 }}>{c.kicker}</div>}
-            <div style={{ fontFamily: F.sans, fontWeight: 500, fontSize: 46, lineHeight: 1.22, color: C.ink, textAlign: 'center', maxWidth: 1560, letterSpacing: '-0.01em', textShadow: '0 2px 24px rgba(0,0,0,.8)' }}>{c.text}</div>
+            {c.kicker && <div style={{ fontFamily: F.mono, fontSize: 28, letterSpacing: '0.16em', color: C.amber, textTransform: 'uppercase', marginBottom: 12 }}>{c.kicker}</div>}
+            <div style={{ fontFamily: F.sans, fontWeight: 500, fontSize: 58, lineHeight: 1.16, color: C.ink, textAlign: 'center', maxWidth: 1720, letterSpacing: '-0.01em', textShadow: '0 2px 24px rgba(0,0,0,.8)' }}>{c.text}</div>
           </div>
         );
       })}
@@ -50,7 +50,7 @@ export const TitleCard: React.FC<{ words: string[]; accent: number[]; sub?: stri
           })}
         </div>
         <div style={{ height: 5, width: 200, margin: '40px auto 0', borderRadius: 3, background: C.amber, transform: `scaleX(${ul})` }} />
-        {sub && <div style={{ fontFamily: F.mono, fontSize: 26, letterSpacing: '0.1em', color: C.mute, marginTop: 34, opacity: tw(f, 18, 34), textTransform: 'uppercase' }}>{sub}</div>}
+        {sub && <div style={{ fontFamily: F.mono, fontSize: 32, letterSpacing: '0.08em', color: C.mute, marginTop: 34, opacity: tw(f, 18, 34), textTransform: 'uppercase' }}>{sub}</div>}
       </div>
     </AbsoluteFill>
   );

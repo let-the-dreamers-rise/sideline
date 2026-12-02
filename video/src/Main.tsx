@@ -1,49 +1,63 @@
 import React from 'react';
 import { AbsoluteFill, Audio, Sequence, interpolate, staticFile } from 'remotion';
 import { beatF, clamp } from './theme';
-import { Stage, TitleCard } from './common';
-import { Brand, ColdOpen, Exit, Outro, Problem, QUAKE_AT, Replay, REPLAY_A, SeismoScene, Vision, Wallet } from './scenes';
+import { Brand, ColdOpen, Exit, Outro, Problem, QUAKE_AT, Replay, REPLAY_A, SeismoScene, Vision, VISION_CARDS, Wallet } from './scenes';
 
 // Single source of truth for the timeline. Shot boundaries sit on the 123 BPM grid (beatF).
 const B = (a: number, b: number) => ({ from: beatF(a), dur: beatF(b) - beatF(a) });
 export const SHOTS = {
   cold: { from: 0, dur: beatF(14) },
-  problem: B(14, 44),
-  brand: B(44, 56),
-  seismo: B(56, 104),
-  bridge: B(104, 110),
-  replay: B(110, 156),
-  wallet: B(156, 188),
-  exit: B(188, 222),
-  vision: B(222, 254),
-  outro: { from: beatF(254), dur: 225 },
+  problem: B(14, 35),
+  brand: B(35, 47),
+  seismo: B(47, 95),
+  replay: B(95, 139),
+  wallet: B(139, 166),
+  exit: B(166, 196),
+  vision: B(196, 236),
+  outro: { from: beatF(236), dur: 225 },
 };
 export const TOTAL = SHOTS.outro.from + SHOTS.outro.dur;
 
+// Measured peak position inside each file (frames @30fps). Pins name the VISUAL frame; we subtract the lag.
+const PEAK: Record<string, number> = {
+  'bass-hit-short.mp3': 4, 'heartbeat-single.mp3': 1, 'impact-cine-big.mp3': 66, 'lock-quick.mp3': 4, 'riser-cine.mp3': 31,
+  'sparkle.mp3': 44, 'sweep-digital.mp3': 12, 'switch-click-quick.mp3': 1, 'swoosh-quick.mp3': 10, 'transition-soft.mp3': 14,
+  'typewriter-hit-soft.mp3': 5, 'whoosh-fast.mp3': 22,
+};
 const s = SHOTS;
+type Pin = { at: number; src: string; volume: number; dur?: number; note: string };
+const pin = (at: number, src: string, volume: number, note: string, dur?: number): Pin => ({ at, src, volume, note, dur });
+const per = (sh: { from: number; dur: number }, n: number, i: number) => sh.from + Math.round((i * sh.dur) / n);
 // SFX pin table: every entry anchored to a shot, never a bare frame number.
-export const SFX: { from: number; src: string; volume: number; dur?: number; note: string }[] = [
-  { from: s.cold.from + QUAKE_AT - 1, src: 'bass-hit-short.mp3', volume: 0.75, note: 'the 42nd-minute quake' },
-  { from: s.cold.from + QUAKE_AT + 52, src: 'heartbeat-single.mp3', volume: 0.5, note: '"Do you know why?"' },
-  ...[0, 1, 2].map((i) => ({ from: s.problem.from + Math.round((i * s.problem.dur) / 3) + 2, src: 'swoosh-quick.mp3', volume: 0.32 - i * 0.04, note: `problem card ${i + 1}` })),
-  { from: s.brand.from + 8, src: 'transition-soft.mp3', volume: 0.5, note: 'wordmark presses in' },
-  { from: s.brand.from + 34, src: 'typewriter-hit-soft.mp3', volume: 0.25, note: 'kicker types' },
-  { from: s.brand.dur + s.brand.from - 12, src: 'whoosh-fast.mp3', volume: 0.35, note: 'brand lifts off to the chart' },
-  { from: s.seismo.from + 150, src: 'bass-hit-short.mp3', volume: 0.55, note: '42\' goal quake' },
-  { from: s.seismo.from + 382, src: 'bass-hit-short.mp3', volume: 0.5, note: '88\' goal quake' },
-  { from: s.seismo.from + 520, src: 'sweep-digital.mp3', volume: 0.3, note: 'Kalshi line draws' },
-  { from: s.bridge.from + 2, src: 'swoosh-quick.mp3', volume: 0.3, note: 'bridge card' },
-  { from: s.replay.from + 2, src: 'whoosh-fast.mp3', volume: 0.3, note: 'footage window rises' },
-  { from: s.replay.from + REPLAY_A - 6, src: 'swoosh-quick.mp3', volume: 0.22, note: 'cut to later in the game' },
-  { from: s.wallet.from + 150, src: 'whoosh-fast.mp3', volume: 0.22, note: 'push to P&L' },
-  { from: s.wallet.from + 300, src: 'whoosh-fast.mp3', volume: 0.18, note: 'push to positions' },
-  { from: s.exit.from + 96, src: 'switch-click-quick.mp3', volume: 0.6, note: 'tap Exit' },
-  { from: s.exit.from + 150, src: 'lock-quick.mp3', volume: 0.45, note: 'transaction ready' },
-  ...[0, 1, 2].map((i) => ({ from: s.vision.from + Math.round((i * s.vision.dur) / 3) + 2, src: 'swoosh-quick.mp3', volume: 0.3 - i * 0.04, note: `vision card ${i + 1}` })),
-  { from: s.outro.from - 140, src: 'riser-cine.mp3', volume: 0.35, dur: 140, note: 'riser into the lockup' },
-  { from: s.outro.from, src: 'impact-cine-big.mp3', volume: 0.55, dur: 150, note: 'lockup lands (loudest moment)' },
-  { from: s.outro.from + 30, src: 'sparkle.mp3', volume: 0.3, dur: 90, note: 'afterglow' },
+export const SFX: Pin[] = [
+  pin(s.cold.from + QUAKE_AT, 'bass-hit-short.mp3', 0.8, 'the 42nd-minute quake'),
+  pin(s.cold.from + QUAKE_AT + 52, 'heartbeat-single.mp3', 0.9, '"Do you know why?"'),
+  ...[0, 1, 2].map((i) => pin(per(s.problem, 3, i) + 8, 'swoosh-quick.mp3', 0.9 - i * 0.12, `problem card ${i + 1}`)),
+  pin(s.brand.from + 12, 'transition-soft.mp3', 0.9, 'wordmark presses in'),
+  pin(s.brand.from + 36, 'typewriter-hit-soft.mp3', 0.9, 'kicker types'),
+  pin(s.brand.from + s.brand.dur - 6, 'whoosh-fast.mp3', 0.9, 'brand lifts off to the chart'),
+  pin(s.seismo.from + 150, 'bass-hit-short.mp3', 0.75, "42' goal quake"),
+  pin(s.seismo.from + 382, 'bass-hit-short.mp3', 0.7, "88' goal quake"),
+  pin(s.seismo.from + 530, 'sweep-digital.mp3', 0.9, 'Kalshi line draws'),
+  pin(s.replay.from + 10, 'whoosh-fast.mp3', 0.9, 'footage window rises'),
+  pin(s.replay.from + REPLAY_A, 'swoosh-quick.mp3', 0.7, 'cut to later in the game'),
+  pin(s.wallet.from + 120, 'whoosh-fast.mp3', 0.8, 'push to P&L'),
+  pin(s.wallet.from + 250, 'whoosh-fast.mp3', 0.7, 'push to positions'),
+  pin(s.exit.from + 96, 'switch-click-quick.mp3', 0.8, 'tap Exit'),
+  pin(s.exit.from + 150, 'lock-quick.mp3', 0.7, 'transaction ready'),
+  ...VISION_CARDS.map((_, i) => pin(per(s.vision, VISION_CARDS.length, i) + 8, 'swoosh-quick.mp3', 0.85 - i * 0.1, `vision card ${i + 1}`)),
+  pin(s.outro.from, 'riser-cine.mp3', 0.7, 'riser peaks into the lockup', 40),
+  pin(s.outro.from + 2, 'impact-cine-big.mp3', 0.9, 'lockup lands (loudest moment)', 200),
+  pin(s.outro.from + 40, 'sparkle.mp3', 0.5, 'afterglow', 100),
 ];
+const SFX_FROM = SFX.map((x) => Math.max(0, x.at - (PEAK[x.src] ?? 0)));
+
+// Duck the music ~6 dB around each sound effect so the effects read.
+const duck = (f: number) => {
+  let d = 1;
+  for (const x of SFX) { const k = f - x.at; if (k > -14 && k < 20) d = Math.min(d, interpolate(k, [-14, -4, 8, 20], [1, 0.5, 0.5, 1], clamp)); }
+  return d;
+};
 
 export const Main: React.FC<{ bgm: boolean }> = ({ bgm }) => (
   <AbsoluteFill style={{ background: '#0b0d10' }}>
@@ -51,19 +65,16 @@ export const Main: React.FC<{ bgm: boolean }> = ({ bgm }) => (
     <Sequence from={s.problem.from} durationInFrames={s.problem.dur}><Problem dur={s.problem.dur} card={0} /></Sequence>
     <Sequence from={s.brand.from} durationInFrames={s.brand.dur}><Brand dur={s.brand.dur} /></Sequence>
     <Sequence from={s.seismo.from} durationInFrames={s.seismo.dur}><SeismoScene dur={s.seismo.dur} /></Sequence>
-    <Sequence from={s.bridge.from} durationInFrames={s.bridge.dur}>
-      <Stage><TitleCard words={'This is the real app, replaying a real game.'.split(' ')} accent={[3]} dur={s.bridge.dur} size={100} /></Stage>
-    </Sequence>
     <Sequence from={s.replay.from} durationInFrames={s.replay.dur}><Replay dur={s.replay.dur} /></Sequence>
     <Sequence from={s.wallet.from} durationInFrames={s.wallet.dur}><Wallet dur={s.wallet.dur} /></Sequence>
     <Sequence from={s.exit.from} durationInFrames={s.exit.dur}><Exit dur={s.exit.dur} /></Sequence>
     <Sequence from={s.vision.from} durationInFrames={s.vision.dur}><Vision dur={s.vision.dur} /></Sequence>
     <Sequence from={s.outro.from} durationInFrames={s.outro.dur}><Outro dur={s.outro.dur} /></Sequence>
     {bgm && (
-      <Audio src={staticFile('bgm-tech-house.mp3')} volume={(f) => 0.34 * interpolate(f, [0, 20, TOTAL - 75, TOTAL], [0, 1, 1, 0], clamp)} />
+      <Audio src={staticFile('bgm-tech-house.mp3')} volume={(f) => 0.34 * duck(f) * interpolate(f, [0, 20, TOTAL - 75, TOTAL], [0, 1, 1, 0], clamp)} />
     )}
     {SFX.map((x, i) => (
-      <Sequence key={i} from={x.from} durationInFrames={x.dur ?? 60}><Audio src={staticFile('sfx/' + x.src)} volume={x.volume} /></Sequence>
+      <Sequence key={i} from={SFX_FROM[i]} durationInFrames={x.dur ?? 60}><Audio src={staticFile('sfx/' + x.src)} volume={x.volume} /></Sequence>
     ))}
   </AbsoluteFill>
 );
