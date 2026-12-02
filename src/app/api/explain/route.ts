@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { claudeLine } from "@/lib/explain";
+import { claudeLine, lastGatewayError } from "@/lib/explain";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +32,7 @@ export async function GET(req: Request) {
     claude: Boolean(line),
     line,
     ms: Date.now() - t0,
+    error: line ? null : lastGatewayError,
     auth: process.env.AI_GATEWAY_API_KEY ? "key" : req.headers.get("x-vercel-oidc-token") ? "oidc-header" : process.env.VERCEL_OIDC_TOKEN ? "oidc-env" : "none",
   });
 }
