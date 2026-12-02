@@ -53,7 +53,10 @@ export default function ExitPanel({ p, onDone }: { p: Position; onDone?: () => v
 
   return (
     <div className="mt-3 rounded-xl border border-line bg-bg/60 p-3">
-      {state === "idle" && (
+      {state === "idle" && p.sellPrice <= 0.001 && (
+        <div className="text-[13px] text-mute">No bids right now: this side is worth about $0, so there is nothing to exit. It settles when the game ends.</div>
+      )}
+      {state === "idle" && p.sellPrice > 0.001 && (
         <button onClick={build} className="w-full rounded-lg bg-ink px-3 py-2.5 text-sm font-bold text-bg transition hover:bg-amber">
           Exit now · sell {p.contracts.toFixed(2)} @ {cents(p.sellPrice)} ≈ {usd(proceeds)}
         </button>

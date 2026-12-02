@@ -81,7 +81,7 @@ export default function WalletPage({ params }: { params: Promise<{ addr: string 
 
       {data && games.length === 0 && (
         <div className="mt-8 rounded-2xl border border-line bg-panel p-6">
-          <div className="display text-xl">No open game positions in this wallet.</div>
+          <div className="display text-2xl">No open game positions in this wallet.</div>
           <p className="mt-2 text-mute">Sideline reads Polymarket positions held on Solana through Jupiter. Try the <Link className="underline" href="/w/demo">live demo wallet</Link> or replay a game from the home page.</p>
         </div>
       )}
@@ -128,7 +128,7 @@ export default function WalletPage({ params }: { params: Promise<{ addr: string 
 
       {discover.length > 0 && (
         <section className="mt-10">
-          <h2 className="display text-xl">Next up for this wallet</h2>
+          <h2 className="display text-2xl">Next up for this wallet</h2>
           <p className="mt-1 text-sm text-mute">Upcoming games in the leagues and for the teams it already follows.</p>
           <div className="mt-3 flex gap-3 overflow-x-auto pb-2">
             {discover.map((e) => (

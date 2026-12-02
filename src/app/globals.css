@@ -1,26 +1,26 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #07090c;
-  --color-panel: #0d1116;
-  --color-panel2: #121820;
-  --color-line: #1d2530;
-  --color-ink: #e9eef3;
-  --color-mute: #8592a0;
-  --color-dim: #56616d;
-  --color-up: #1fe08f;
-  --color-down: #ff4d5e;
+  --color-bg: #0b0d10;
+  --color-panel: #10141a;
+  --color-panel2: #151b23;
+  --color-line: #252d38;
+  --color-ink: #eef1f4;
+  --color-mute: #a7b0bb;
+  --color-dim: #6b7581;
+  --color-up: #31e3a0;
+  --color-down: #ff5468;
   --color-amber: #ffb547;
   --color-sky: #6cb6ff;
-  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-display: "Archivo Black", "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
 }
 
 html, body { background: var(--color-bg); color: var(--color-ink); }
 body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-.display { font-family: var(--font-display); letter-spacing: -0.02em; }
+.display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.015em; line-height: 1; }
 
 .stadium {
   background:

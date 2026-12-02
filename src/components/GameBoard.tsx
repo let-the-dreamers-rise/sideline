@@ -243,7 +243,7 @@ function Board({ ctx, positions, compact, share }: { ctx: GameContext; positions
               <TeamBlock t={g.home} score={score.home} right poss={g.possession === g.home.abbr && isLive} />
             </div>
           ) : (
-            <h3 className="display text-2xl">{ctx.title}</h3>
+            <h3 className="display text-3xl">{ctx.title}</h3>
           )}
 
           {holdings.length > 0 && (
@@ -349,7 +349,7 @@ function Board({ ctx, positions, compact, share }: { ctx: GameContext; positions
           <div className="mt-4 rounded-xl border border-line bg-bg/50 p-4">
             <div className="text-[11px] uppercase tracking-wider text-mute">{isPost && cursor !== undefined && cursor < to ? "Value at this moment" : "Value now"}</div>
             <div className="mt-1 flex items-baseline gap-3">
-              <span className="num display text-4xl">{usd(valueNow)}</span>
+              <span className="num font-bold text-4xl">{usd(valueNow)}</span>
               <span className={`num text-lg font-bold ${pnl >= 0 ? "text-up" : "text-down"}`}>{usd(pnl, true)}</span>
             </div>
             <div className="mt-1 text-[12px] text-mute num">cost {usd(costTotal)}</div>
@@ -434,7 +434,7 @@ function TeamBlock({ t, score, right, poss }: { t: { name: string; abbr: string;
       {t.logo ? <img src={t.logo} alt="" className="h-10 w-10 shrink-0 object-contain sm:h-12 sm:w-12" /> : <div className="h-10 w-10 rounded-full" style={{ background: t.color }} />}
       <div className="min-w-0">
         <div className="truncate text-sm font-semibold text-mute sm:text-base">{t.name}{poss ? " •" : ""}</div>
-        <div className="num display text-4xl sm:text-5xl">{score}</div>
+        <div className="num font-bold text-4xl sm:text-5xl">{score}</div>
       </div>
     </div>
   );

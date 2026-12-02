@@ -5,7 +5,7 @@ export function Nav() {
     <nav className="flex items-center justify-between py-5">
       <Link href="/" className="flex items-center gap-2.5">
         <img src="/icon.svg" alt="" className="h-8 w-8" />
-        <span className="display text-xl">Sideline</span>
+        <span className="text-[19px] font-semibold tracking-tight">Sideline</span>
       </Link>
       <div className="flex items-center gap-4 text-[13px] text-mute">
         <Link href="/about" className="hidden hover:text-ink sm:inline">How it works</Link>
