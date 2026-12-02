@@ -1,0 +1,98 @@
+/* Sideline site: "Seismograph" direction. Motion character: settling (damped spring). */
+.site {
+  --paper: #0b0d10;
+  --paper-2: #10141a;
+  --grid: #1a2029;
+  --rule: #252d38;
+  --ink: #eef1f4;
+  --ink-2: #a7b0bb;
+  --ink-3: #6b7581;
+  --up: #31e3a0;
+  --down: #ff5468;
+  --needle: #ffb547;
+  --t-fast: 180ms;
+  --t-med: 420ms;
+  --t-slow: 900ms;
+  --settle: cubic-bezier(.22, 1.28, .36, 1);
+  --settle: linear(0, .24 6%, .7 16%, 1.04 28%, 1.09 35%, 1.03 46%, .99 58%, 1.004 72%, 1);
+  --glide: cubic-bezier(.2, .8, .2, 1);
+  --serif: "Instrument Serif", ui-serif, Georgia, serif;
+  --sans: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  overflow-x: clip;
+}
+.site ::selection { background: rgba(255, 181, 71, .35); }
+.site .serif { font-family: var(--serif); font-weight: 400; letter-spacing: -0.01em; }
+.site .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.site .wrap { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 20px; }
+@media (min-width: 768px) { .site .wrap { padding-inline: 32px; } }
+.site .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--needle); }
+.site .h1 { font-family: var(--serif); font-size: clamp(44px, 8.4vw, 116px); line-height: .94; letter-spacing: -0.025em; }
+.site .h2 { font-family: var(--serif); font-size: clamp(36px, 5.6vw, 76px); line-height: .98; letter-spacing: -0.02em; }
+.site .lede { color: var(--ink-2); font-size: clamp(16px, 1.6vw, 19px); line-height: 1.55; }
+.site .chart-paper {
+  background-color: var(--paper-2);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 100% 25%, 8.333% 100%;
+}
+
+html.js .site .hero-clip-init { clip-path: inset(0 100% 0 0) !important; }
+
+/* focus + hover */
+.site a, .site button, .site input, .site summary { outline: none; }
+.site :is(a, button, input, summary, [tabindex]):focus-visible { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--needle); border-radius: 10px; }
+.site .btn {
+  display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 22px; border-radius: 12px;
+  font-weight: 600; font-size: 15px; transition: transform var(--t-med) var(--settle), background-color var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+}
+.site .btn:hover { transform: translateY(-2px); }
+.site .btn:active { transform: translateY(0) scale(.98); transition-duration: var(--t-fast); }
+.site .btn-primary { background: var(--needle); color: #14100a; }
+.site .btn-primary:hover { background: #ffc469; }
+.site .btn-ghost { border: 1px solid var(--rule); color: var(--ink); }
+.site .btn-ghost:hover { border-color: var(--ink-3); background: #ffffff08; }
+.site .link { color: var(--ink-2); transition: color var(--t-fast); background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: color var(--t-fast), background-size var(--t-med) var(--glide); }
+.site .link:hover { color: var(--ink); background-size: 100% 1px; }
+
+/* masked word reveal: readable without JS, animated when html.js */
+.site .rv-w { display: inline-block; overflow: clip; overflow-clip-margin: .12em; vertical-align: bottom; padding-bottom: .06em; margin-bottom: -.06em; }
+.site .rv-w > span { display: inline-block; transition: transform var(--t-slow) var(--settle), opacity var(--t-med) var(--glide); transition-delay: calc(var(--i, 0) * 45ms); }
+html.js .site [data-reveal]:not(.in) .rv-w > span { transform: translateY(108%); opacity: 0; }
+/* staggered block entrances */
+.site [data-stagger] > * { transition: transform var(--t-slow) var(--settle), opacity var(--t-med) var(--glide); transition-delay: calc(var(--i, 0) * 70ms); }
+html.js .site [data-stagger]:not(.in) > * { transform: translateY(28px); opacity: 0; }
+
+/* marquee tape */
+.site .tape { display: flex; width: max-content; animation: tape 38s linear infinite; }
+.site .tape-pause .tape, .site .tape-host:not(.in) .tape { animation-play-state: paused; }
+@keyframes tape { to { transform: translateX(-50%); } }
+
+/* looping micro animations only run while in view */
+.site .loop:not(.in) * { animation-play-state: paused !important; }
+@keyframes caret { 50% { opacity: 0; } }
+@keyframes needleTick { 0%, 100% { transform: translateY(0); } 8% { transform: translateY(-14px); } 16% { transform: translateY(6px); } 24% { transform: translateY(-2px); } 32% { transform: translateY(0); } }
+@keyframes settleBar { 0% { transform: scaleY(.15); } 40% { transform: scaleY(var(--h)); } 55% { transform: scaleY(calc(var(--h) * 1.08)); } 70%, 100% { transform: scaleY(var(--h)); } }
+@keyframes bytes { to { transform: translateY(-50%); } }
+@keyframes slideIn { 0%, 12% { transform: translateY(16px); opacity: 0; } 22%, 80% { transform: none; opacity: 1; } 92%, 100% { transform: translateY(-10px); opacity: 0; } }
+@keyframes typeW { 0% { clip-path: inset(0 100% 0 0); } 60%, 100% { clip-path: inset(0 0 0 0); } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes pulseRing { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(2.2); opacity: 0; } }
+
+/* faq */
+.site details > summary { list-style: none; cursor: pointer; }
+.site details > summary::-webkit-details-marker { display: none; }
+.site .faq-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--t-med) var(--glide); }
+.site details[open] .faq-body { grid-template-rows: 1fr; }
+.site details .faq-plus { transition: transform var(--t-med) var(--settle); }
+.site details[open] .faq-plus { transform: rotate(45deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .site .drawn { stroke-dashoffset: 0; }
+  .site *, .site *::before, .site *::after { animation: none !important; transition-duration: 1ms !important; transition-delay: 0ms !important; }
+  html.js .site [data-reveal]:not(.in) .rv-w > span, html.js .site [data-stagger]:not(.in) > * { transform: none; opacity: 1; }
+}
