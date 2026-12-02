@@ -64,6 +64,8 @@ export function BeforeAfter() {
   }, [win]);
   const [pos, setPos] = useState(50);
   const box = useRef<HTMLDivElement>(null);
+  // on phones start the divider further left so the Sideline card is readable
+  useEffect(() => { if (window.innerWidth < 640) setPos(38); }, []);
   // the bare ticker twitches through the real prices of that minute
   const [tick, setTick] = useState(0);
   useEffect(() => {
@@ -79,7 +81,7 @@ export function BeforeAfter() {
     <section className="wrap py-24 md:py-36" aria-labelledby="ba-h">
       <p className="eyebrow">Before and after</p>
       <Reveal as="h2" className="h2 mt-4 max-w-[18ch]" text={"A number twitching,\nor a story you can act on."} />
-      <div ref={box} className="relative mt-10 select-none overflow-hidden rounded-2xl border border-[var(--rule)] chart-paper touch-pan-y" style={{ height: "clamp(300px, 46vw, 440px)" }}>
+      <div ref={box} className="relative mt-10 select-none overflow-hidden rounded-2xl border border-[var(--rule)] chart-paper touch-pan-y" style={{ height: "clamp(360px, 46vw, 440px)" }}>
         {/* AFTER (full) */}
         <div className="absolute inset-0 p-4 sm:p-6">
           <div className="mono text-[11px] uppercase tracking-wider text-[var(--up)]">With Sideline</div>
@@ -87,7 +89,7 @@ export function BeforeAfter() {
             <path d={geo.d} fill="none" stroke="var(--ink)" strokeWidth={2.2} vectorEffect="non-scaling-stroke" />
             <line x1={geo.x(q.t)} x2={geo.x(q.t)} y1={geo.y(q.before)} y2={geo.y(q.after)} stroke="var(--up)" strokeWidth={4} vectorEffect="non-scaling-stroke" />
           </svg>
-          <div className="mt-3 max-w-md rounded-xl border border-[var(--up)]/40 bg-[#0b0d10]/90 p-3 sm:ml-auto">
+          <div className="ml-auto mt-3 max-w-[62%] rounded-xl border border-[var(--up)]/40 bg-[#0b0d10]/90 p-3 sm:max-w-md">
             <div className="mono text-[11px] text-[var(--ink-3)]">{q.clock} · GOAL · {GAME.home} 1–0</div>
             <p className="mt-1 text-[13px] leading-snug sm:text-[14px]">Thomas-Asante scores for Coventry. That lifted {GAME.team} from {fmtC(q.before)} to {fmtC(q.after)}, <b className="text-[var(--up)]">{fmtUsd(usd, true)}</b> on your $100.</p>
           </div>
