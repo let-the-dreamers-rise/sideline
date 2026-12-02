@@ -5,7 +5,7 @@ const steps = [
   ["Read the wallet", "Jupiter's Prediction API returns every open position for any Solana wallet: market, side, contracts, cost, mark and sell price. No login and no export, because the positions live on Solana."],
   ["Find the game", "Each position's event is matched to the live game on ESPN by league, kickoff time and team names, and to the same game on Kalshi by its ticker."],
   ["Tie price moves to plays", "Every ESPN play carries a wallclock timestamp. Sideline compares the outcome's price 30 seconds before each play with 90 seconds after, favours scoring plays, turnovers and plays where the ESPN model moved, and keeps the play that explains each swing."],
-  ["Explain it", "Claude turns each swing into one sentence about your money: what happened, how far each position moved, and the net dollars. It explains; it never recommends a trade."],
+  ["Explain it", "Each swing becomes one sentence about your money: what happened, how far each position moved, and the net dollars. Claude writes it where the AI Gateway is switched on; otherwise Sideline writes it from the same numbers. It explains; it never recommends a trade."],
   ["Three opinions", "Jupiter's price is what you can exit at. Kalshi's price for the same team and the ESPN model's win probability are independent checks. When they disagree by 2¢ or more, Sideline says so."],
   ["Exit in one tap", "Exit builds the real sell transaction on Jupiter for that exact position. Your wallet signs it; Sideline submits it. Nothing moves without your signature."],
 ];

@@ -31,7 +31,7 @@ export default function Bento() {
           </Card>
         </div>
         <div className="md:col-span-2" style={{ ["--i" as string]: 1 }}>
-          <Card title="One line, in plain English" body="Claude turns each swing into one sentence about your money. It explains; it never tells you to trade." className="h-full">
+          <Card title="One line, in plain English" body="Each swing becomes one sentence about your money: the play, the move, the dollars. It explains; it never tells you to trade." className="h-full">
             <p className="text-[15px] leading-relaxed" style={{ animation: "typeW 5s steps(46) infinite" }}>Coventry scored. Your YES moved 40% to 62%, <b className="text-[var(--up)]">+$51.85</b>.</p>
             <span className="mt-1 inline-block h-4 w-2 bg-[var(--needle)]" style={{ animation: "caret 1s steps(1) infinite" }} />
             <p className="mt-3 mono text-[10px] text-[var(--ink-3)]">illustration of the format</p>

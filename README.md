@@ -14,7 +14,7 @@ Built for the Solana Request for Startups item **"Game-day mode for prediction m
 |---|---|---|
 | Paste any wallet | Every open position, grouped by game, with live value and P&L | Jupiter Prediction API (Polymarket liquidity on Solana) |
 | Watch a game | The price line with a needle at "now" and a quake bar at every play that moved it | Jupiter live prices, Polymarket CLOB minute history, ESPN play-by-play wallclocks |
-| Understand a swing | One line: which play, how far the price moved, what it did to your position in dollars | Claude via Vercel AI Gateway, with a deterministic fallback |
+| Understand a swing | One line: which play, how far the price moved, what it did to your position in dollars | Deterministic line from the same numbers; Claude via Vercel AI Gateway when gateway credit is enabled (`GET /api/explain` reports which) |
 | Check it isn't noise | Kalshi's price for the same game and the ESPN model, side by side with Jupiter | Kalshi public market data, ESPN win probability |
 | Exit | One tap builds the real unsigned sell transaction; the owner signs it in their wallet | Jupiter `DELETE /positions/{pubkey}`, then `POST /execute` |
 | Replay | Any finished game, minute by minute, with "what if you held $100 at kickoff" | Same data, recorded |

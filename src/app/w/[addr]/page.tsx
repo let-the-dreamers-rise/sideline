@@ -7,6 +7,7 @@ import GameBoard from "@/components/GameBoard";
 import { Nav, Footer } from "@/components/Chrome";
 import type { Position } from "@/lib/types";
 import { LEAGUE_NAME, kickoff, short, usd } from "@/lib/fmt";
+import { usePositionStream } from "@/lib/onchain";
 
 type Group = { eventId: string; title: string; beginAt: number; league?: string; isLive: boolean; positions: Position[] };
 type WalletResp = { owner: string; games: Group[]; error?: string };
@@ -34,6 +35,8 @@ export default function WalletPage({ params }: { params: Promise<{ addr: string 
     setData(j);
   }, [addr]);
   useEffect(() => { load(); const id = setInterval(load, 15000); return () => clearInterval(id); }, [load]);
+  // Solana pushes every change to this wallet's position accounts; refresh the moment one lands.
+  const chain = usePositionStream(addr === "demo" ? null : addr, load);
 
   const open = useMemo(() => (data?.games ?? []).map((g) => ({ ...g, positions: g.positions.filter((p) => p.status === "open" || p.claimable) })).filter((g) => g.positions.length), [data]);
   const games = open.filter(isGame);
@@ -66,7 +69,16 @@ export default function WalletPage({ params }: { params: Promise<{ addr: string 
         <div>
           <div className="text-[12px] uppercase tracking-[0.2em] text-amber">Game day for</div>
           <h1 className="display mt-1 text-3xl sm:text-4xl">{addr === "demo" ? "finding a live wallet…" : short(addr)}</h1>
-          <a className="text-[12px] text-dim underline decoration-line underline-offset-4" target="_blank" href={`https://solscan.io/account/${addr}`}>view on Solscan</a>
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]">
+            <a className="text-dim underline decoration-line underline-offset-4" target="_blank" href={`https://solscan.io/account/${addr}`}>view on Solscan</a>
+            {chain.status !== "off" && (
+              <span className="flex items-center gap-1.5 text-mute" title="Solana RPC programSubscribe on the Jupiter prediction program, filtered to this wallet's position accounts">
+                <span className={`h-1.5 w-1.5 rounded-full ${chain.status === "live" ? "live-dot bg-up" : "bg-amber"}`} />
+                {chain.status === "live" ? "Streaming position accounts from Solana" : "Connecting to Solana…"}
+                {chain.lastSlot ? <span className="num text-ink">· change at slot {chain.lastSlot.toLocaleString("en-US")}</span> : null}
+              </span>
+            )}
+          </div>
         </div>
         <div className="flex items-center gap-6">
           <Stat label="Open value" v={usd(value)} />

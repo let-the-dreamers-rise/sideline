@@ -29,7 +29,7 @@ export function SiteNav() {
   );
 }
 
-const SOURCES = ["Jupiter Prediction API", "Polymarket liquidity on Solana", "Kalshi market data", "ESPN play-by-play", "ESPN win probability", "Claude explanations", "Solana transactions"];
+const SOURCES = ["Jupiter Prediction API", "Polymarket liquidity on Solana", "Kalshi market data", "ESPN play-by-play", "ESPN win probability", "Solana transactions"];
 
 export function Marquee() {
   const row = [...SOURCES, ...SOURCES];

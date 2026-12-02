@@ -81,7 +81,7 @@ const FAQ = [
   ["Does Sideline hold my funds or trade for me?", "No. It reads public position data and builds unsigned transactions. Nothing moves unless you sign it in your own wallet, and Sideline never places a trade on its own."],
   ["Which positions does it read?", "Polymarket sports positions held on Solana through Jupiter's Prediction API. Paste any wallet to view it read-only, or connect Phantom, Solflare, Backpack or any Wallet Standard wallet."],
   ["Where do the prices and plays come from?", "Prices from Polymarket via Jupiter, a second price from Kalshi's public market data, and plays and win probability from ESPN. Every play carries a timestamp, which is how swings are tied to plays."],
-  ["What does the AI do?", "Claude writes one sentence per swing: what happened, how far each position moved and the dollar change. It explains; it never recommends buying or selling."],
+  ["What does the AI do?", "Each swing gets one sentence about your money: what happened, how far each position moved and the dollar change. Claude writes it through the Vercel AI Gateway where that is switched on; otherwise Sideline writes it from the same numbers. It explains; it never recommends buying or selling."],
   ["Is it available where I live?", "Prediction markets are not legal everywhere. Trading goes through Jupiter, which enforces its own eligibility rules. Viewing a wallet or a replay works anywhere."],
 ];
 
