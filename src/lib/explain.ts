@@ -8,8 +8,9 @@ interface ExplainInput {
   holdings: { label: string; side: "YES" | "NO"; contracts: number; before: number; after: number }[];
 }
 
-export async function claudeLine(input: ExplainInput): Promise<string | null> {
-  const key = process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN;
+export async function claudeLine(input: ExplainInput, oidc?: string | null): Promise<string | null> {
+  // On Vercel the OIDC token arrives per request (x-vercel-oidc-token); locally it can come from env.
+  const key = process.env.AI_GATEWAY_API_KEY || oidc || process.env.VERCEL_OIDC_TOKEN;
   if (!key) return null;
   const net = input.holdings.reduce((a, h) => {
     const b = h.side === "YES" ? h.before : 1 - h.before;
