@@ -98,10 +98,19 @@ function Board({ ctx, positions, compact, share }: { ctx: GameContext; positions
   // ---------- replay head ----------
   const [cursor, setCursor] = useState<number | undefined>(isPost ? (share?.t && share.t > from && share.t <= to ? share.t : from) : undefined);
   const [copied, setCopied] = useState(false);
-  const shareMoment = () => {
+  const momentUrl = () => {
     const u = new URL(`/g/${ctx.eventId}`, window.location.origin);
-    if (isPost && moment) u.searchParams.set("t", String(moment.play.t + 1));
+    if (moment) u.searchParams.set("t", String(moment.play.t + 1));
     if (!positions?.length) { u.searchParams.set("pick", String(pick)); u.searchParams.set("stake", String(stake)); }
+    return u;
+  };
+  const postMoment = () => {
+    if (!moment) return;
+    const text = `${moment.play.type || "One play"} just moved ${focus?.label ?? "my position"} ${usd(momentUsd, true)}. Every play, every price move, why.`;
+    window.open(`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(momentUrl().toString())}`, "_blank", "noopener");
+  };
+  const shareMoment = () => {
+    const u = momentUrl();
     navigator.clipboard?.writeText(u.toString()).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1800); }).catch(() => window.prompt("Copy this link", u.toString()));
   };
   const [playing, setPlaying] = useState(false);
@@ -299,6 +308,7 @@ function Board({ ctx, positions, compact, share }: { ctx: GameContext; positions
                   <span className="rounded bg-panel2 px-1.5 py-0.5">{lines2[moment.play.id] ? "Claude" : "Sideline"}</span>
                   <span className="num">{focus?.label} {cents(moment.before)} → {cents(moment.after)}</span>
                   <button onClick={shareMoment} className="ml-auto rounded border border-line px-2 py-0.5 text-mute hover:border-amber hover:text-amber">{copied ? "Link copied" : "Share this moment"}</button>
+                  <button onClick={postMoment} className="rounded border border-line px-2 py-0.5 text-mute hover:border-amber hover:text-amber">Post on X</button>
                 </div>
               </div>
             ) : (
