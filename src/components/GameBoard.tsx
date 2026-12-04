@@ -60,7 +60,7 @@ export default function GameBoard({ eventId, positions, compact, share }: { even
 
 function Skeleton() {
   return (
-    <div className="animate-pulse rounded-2xl border border-line bg-panel p-6">
+    <div className="skeleton rounded-2xl border border-line p-6">
       <div className="h-6 w-1/3 rounded bg-panel2" />
       <div className="mt-6 h-56 rounded bg-panel2" />
       <div className="mt-2 text-sm text-dim">Lining up every play with every price move…</div>
@@ -231,13 +231,13 @@ function Board({ ctx, positions, compact, share }: { ctx: GameContext; positions
   const momentUsd = moment && h0 ? ((h0.side === "YES" ? moment.after - moment.before : moment.before - moment.after) * h0.contracts) : 0;
 
   return (
-    <section className={`rounded-2xl border border-line bg-panel/90 ${flash ? (flash.up ? "flash-up" : "flash-down") : ""}`}>
+    <section className={`glass-card rounded-2xl ${flash ? (flash.up ? "flash-up" : "flash-down") : ""}`}>
       {/* scoreboard */}
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
         <div className="flex items-center gap-3">
           <span className="rounded-md border border-line px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-mute">{LEAGUE_NAME[ctx.league] ?? ctx.league.toUpperCase()}</span>
           {isLive && <span className="flex items-center gap-1.5 text-[12px] font-bold text-down"><span className="live-dot h-2 w-2 rounded-full bg-down" />LIVE</span>}
-          {isLive && <button onClick={toggleAlerts} className={`rounded-md border px-2 py-0.5 text-[11px] ${alerts ? "border-up/50 text-up" : "border-line text-mute hover:text-ink"}`}>{alerts ? "Swing alerts on" : "Alert me on swings"}</button>}
+          {isLive && <button onClick={toggleAlerts} className={`press rounded-md border px-2 py-0.5 text-[11px] ${alerts ? "border-up/50 text-up" : "border-line text-mute hover:text-ink"}`}>{alerts ? "Swing alerts on" : "Alert me on swings"}</button>}
           {isPost && <span className="text-[12px] font-semibold text-amber">{cursor !== undefined && cursor < to ? "REPLAY" : "FINAL"}</span>}
           {!isLive && !isPost && <span className="text-[12px] text-mute">Starts {new Date(ctx.beginAt * 1000).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}</span>}
         </div>
@@ -282,7 +282,7 @@ function Board({ ctx, positions, compact, share }: { ctx: GameContext; positions
           {isPost && (
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <button onClick={() => { if ((cursor ?? from) >= to - 1) setCursor(from); setPlaying((p) => !p); }}
-                className="rounded-full bg-amber px-5 py-2 text-sm font-bold text-bg shadow-[0_0_30px_rgba(255,181,71,.35)]">
+                className="press rounded-full bg-gradient-to-b from-[#ffc56b] to-[#ffad33] px-5 py-2 text-sm font-bold text-bg shadow-[0_0_30px_rgba(255,181,71,.35)]">
                 {playing ? "Pause" : (cursor ?? from) >= to - 1 ? "Replay again" : cursor === from ? "▶ Replay this game" : "▶ Resume"}
               </button>
               <input type="range" min={from} max={to} value={head} onChange={(e) => { setPlaying(false); setCursor(Number(e.target.value)); }} className="min-w-40 flex-1 accent-[#ffb547]" />
@@ -308,8 +308,8 @@ function Board({ ctx, positions, compact, share }: { ctx: GameContext; positions
                 <div className="mt-2 flex items-center gap-2 text-[11px] text-dim">
                   <span className="rounded bg-panel2 px-1.5 py-0.5">{lines2[moment.play.id] ? "Claude" : "Sideline"}</span>
                   <span className="num">{focus?.label} {cents(moment.before)} → {cents(moment.after)}</span>
-                  <button onClick={shareMoment} className="ml-auto rounded border border-line px-2 py-0.5 text-mute hover:border-amber hover:text-amber">{copied ? "Link copied" : "Share this moment"}</button>
-                  <button onClick={postMoment} className="rounded border border-line px-2 py-0.5 text-mute hover:border-amber hover:text-amber">Post on X</button>
+                  <button onClick={shareMoment} className="press ml-auto rounded border border-line px-2 py-0.5 text-mute hover:border-amber hover:text-amber">{copied ? "Link copied" : "Share this moment"}</button>
+                  <button onClick={postMoment} className="press rounded border border-line px-2 py-0.5 text-mute hover:border-amber hover:text-amber">Post on X</button>
                 </div>
               </div>
             ) : (
@@ -350,7 +350,7 @@ function Board({ ctx, positions, compact, share }: { ctx: GameContext; positions
               <span className="text-mute">on</span>
               <div className="flex gap-1">
                 {outcomes.map((o, i) => (
-                  <button key={o.marketId} onClick={() => setPick(i)} className={`rounded-md border px-2.5 py-1.5 text-sm font-semibold ${i === pick ? "border-amber text-amber" : "border-line text-mute"}`}>{o.label}</button>
+                  <button key={o.marketId} onClick={() => setPick(i)} className={`press rounded-md border px-2.5 py-1.5 text-sm font-semibold ${i === pick ? "border-amber text-amber" : "border-line text-mute"}`}>{o.label}</button>
                 ))}
               </div>
               <span className="text-mute">{isPre ? "at today's price" : "at kickoff"}</span>

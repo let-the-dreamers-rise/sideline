@@ -59,9 +59,9 @@ export default function RuleCard({ series, plays, side, contracts, start, head, 
         {RULE_PRESETS.map((p) => p.values.map((v) => {
           const r = { kind: p.kind, value: v }; const on = rule && encodeRule(rule) === encodeRule(r);
           const txt = p.kind === "floor" ? `< ${Math.round(v * 100)}¢` : p.kind === "lock" ? `≥ ${Math.round(v * 100)}¢` : `−${Math.round(v * 100)}¢ play`;
-          return <button key={encodeRule(r)} onClick={() => choose(r)} title={describe(r)} className={`rounded-md border px-1.5 py-1 text-[11px] num ${on ? "border-amber text-amber" : "border-line text-mute hover:text-ink"}`}>{txt}</button>;
+          return <button key={encodeRule(r)} onClick={() => choose(r)} title={describe(r)} className={`press rounded-md border px-1.5 py-1 text-[11px] num ${on ? "border-amber text-amber" : "border-line text-mute hover:text-ink"}`}>{txt}</button>;
         }))}
-        <button onClick={() => choose(null)} className={`rounded-md border px-1.5 py-1 text-[11px] ${!rule ? "border-amber text-amber" : "border-line text-dim"}`}>off</button>
+        <button onClick={() => choose(null)} className={`press rounded-md border px-1.5 py-1 text-[11px] ${!rule ? "border-amber text-amber" : "border-line text-dim"}`}>off</button>
       </div>
       {rule && <p className="mt-2 text-[12px] text-ink/90">{describe(rule)} on {label}.</p>}
 

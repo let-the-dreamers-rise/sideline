@@ -45,8 +45,8 @@ export default function Home() {
         </p>
         <form className="mt-7 flex max-w-2xl flex-col gap-2 sm:flex-row" onSubmit={(e) => { e.preventDefault(); if (addr.trim()) router.push(`/w/${addr.trim()}`); }}>
           <input value={addr} onChange={(e) => setAddr(e.target.value)} placeholder="Paste any Solana wallet to see its game day"
-            className="h-12 flex-1 rounded-xl border border-line bg-panel px-4 text-[15px] placeholder:text-dim focus:border-amber" />
-          <button className="h-12 rounded-xl bg-amber px-6 font-bold text-bg">Open game day</button>
+            className="h-12 w-full shrink-0 rounded-xl border border-line bg-panel/80 px-4 backdrop-blur transition-colors hover:border-dim sm:w-auto sm:flex-1 text-[15px] placeholder:text-dim focus:border-amber" />
+          <button className="press h-12 rounded-xl bg-gradient-to-b from-[#ffc56b] to-[#ffad33] px-6 font-bold text-bg shadow-[0_10px_30px_-12px_rgba(255,181,71,.7)]">Open game day</button>
         </form>
         <div className="mt-3 flex items-center gap-3 text-[13px] text-mute">
           <span>or</span><WalletMultiButton />
@@ -59,7 +59,7 @@ export default function Home() {
           <h2 className="display text-2xl">{slate?.live?.length ? "Live right now" : "Watch a real game replay"}</h2>
           <span className="text-[12px] text-dim">real prices · real plays · nothing simulated</span>
         </div>
-        {hero ? <GameBoard eventId={hero} /> : <div className="h-80 animate-pulse rounded-2xl border border-line bg-panel" />}
+        {hero ? <GameBoard eventId={hero} /> : <div className="skeleton h-80 rounded-2xl border border-line" />}
       </section>
 
       {!!slate?.live?.length && (
@@ -72,7 +72,7 @@ export default function Home() {
           <p className="mt-1 text-sm text-mute">Pick a side, press play, and watch what each play would have done to your money.</p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {replays.map((r) => (
-              <Link key={r.eventId} href={`/g/${r.eventId}`} className="group rounded-xl border border-line bg-panel p-4 transition hover:border-amber/60">
+              <Link key={r.eventId} href={`/g/${r.eventId}`} className="group glass-card spot press rounded-2xl p-4 hover:border-amber/50">
                 <div className="text-[11px] uppercase tracking-wider text-mute">{LEAGUE_NAME[r.league] ?? r.league} · {r.date}</div>
                 <div className="mt-1 font-semibold group-hover:text-amber">{r.title}</div>
                 <div className="mt-2 text-[12px] text-dim num">{usd(r.volume)} traded</div>
@@ -90,7 +90,7 @@ export default function Home() {
           ["Why Solana", "Polymarket liquidity settles on Solana through Jupiter, so any wallet's positions are public, readable in one call, and exitable with one signature. No account, no export."],
           ["What Sideline never does", "It never trades for you. It explains, compares and builds the transaction. You sign. Read-only for any wallet you paste."],
         ].map(([h, b]) => (
-          <div key={h} className="rounded-xl border border-line bg-panel p-5">
+          <div key={h} className="glass-card spot rounded-2xl p-5">
             <div className="text-[11px] uppercase tracking-wider text-amber">{h}</div>
             <p className="mt-2 text-[14px] leading-relaxed text-ink/85">{b}</p>
           </div>
@@ -122,9 +122,9 @@ function Strip({ title, games, onPick, live }: { title: string; games: SlateGame
             </>
           );
           return onPick ? (
-            <button key={g.eventId} onClick={() => { onPick(g.eventId); window.scrollTo({ top: 380, behavior: "smooth" }); }} className="w-64 shrink-0 rounded-xl border border-line bg-panel p-3 text-left hover:border-amber/60">{inner}</button>
+            <button key={g.eventId} onClick={() => { onPick(g.eventId); window.scrollTo({ top: 380, behavior: "smooth" }); }} className="glass-card spot press w-64 shrink-0 rounded-2xl p-3 text-left hover:border-amber/50">{inner}</button>
           ) : (
-            <Link key={g.eventId} href={`/g/${g.eventId}`} className="w-64 shrink-0 rounded-xl border border-line bg-panel p-3 hover:border-amber/60">{inner}</Link>
+            <Link key={g.eventId} href={`/g/${g.eventId}`} className="glass-card spot press w-64 shrink-0 rounded-2xl p-3 hover:border-amber/50">{inner}</Link>
           );
         })}
       </div>

@@ -2,7 +2,7 @@ import { Reveal } from "./Motion";
 
 function Card({ title, body, className = "", children }: { title: string; body: string; className?: string; children: React.ReactNode }) {
   return (
-    <article className={`loop group relative flex flex-col overflow-hidden rounded-2xl border border-[var(--rule)] bg-[var(--paper-2)] p-5 transition-[border-color,transform] duration-500 [transition-timing-function:var(--settle)] hover:-translate-y-1 hover:border-[var(--ink-3)] sm:p-6 ${className}`}>
+    <article className={`loop glass spot group relative flex flex-col overflow-hidden rounded-2xl p-5 transition-transform duration-500 [transition-timing-function:var(--settle)] hover:-translate-y-1 sm:p-6 ${className}`}>
       <div className="relative min-h-[150px] flex-1">{children}</div>
       <h3 className="mt-5 text-lg font-semibold">{title}</h3>
       <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--ink-2)]">{body}</p>

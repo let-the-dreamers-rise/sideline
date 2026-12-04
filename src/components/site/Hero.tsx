@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { animate, motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform } from "motion/react";
 import { Reveal, useReduce } from "./Motion";
+import Floodlight from "@/components/Floodlight";
 import { CONTRACTS, GAME, QUAKES, STAKE, T0, T1, fmtC, fmtUsd, noisePath, priceAt, stepPath } from "./trace";
 
 const W = 1000, H = 360, PAD = 24;
@@ -69,11 +70,19 @@ export default function Hero() {
 
   return (
     <section ref={section} className="relative" style={{ height: reduce ? "auto" : "185vh" }} aria-label="Sideline">
-      <div className={reduce ? "" : "sticky top-0 min-h-svh"} onPointerMove={onMove} onPointerLeave={() => { rx.set(0); ry.set(0); }}>
-        <div className="wrap flex min-h-svh flex-col justify-start pb-10 pt-20 md:justify-center md:pt-28">
+      <div className={`relative ${reduce ? "" : "sticky top-0 min-h-svh"}`} onPointerMove={onMove} onPointerLeave={() => { rx.set(0); ry.set(0); }}>
+        <div className="atmo" aria-hidden>
+          <div className="haze" />
+          <div className="beam beam-l" /><div className="beam beam-r" />
+          <div className="field absolute inset-0"><Floodlight pulse={state.hit} focus={[0.5, 0.1]} intensity={0.8} /></div>
+          <div className="vignette" />
+          <div className="horizon" />
+        </div>
+        <div className="wrap relative flex min-h-svh flex-col justify-start pb-10 pt-20 md:justify-center md:pt-28">
           <div className="grid gap-6 lg:grid-cols-[1fr_340px] lg:items-end">
             <div>
-              <p className="eyebrow">Game-day mode for prediction markets · Solana</p>
+              <Link href="/g/POLY-1319644" className="badge"><b>New</b>Exit rules, backtested on real finished games <span aria-hidden className="text-[var(--ink-3)]">→</span></Link>
+              <p className="eyebrow mt-6">Game-day mode for prediction markets · Solana</p>
               <Reveal as="h1" className="h1 mt-4 max-w-[14ch] !text-[clamp(44px,7.4vw,96px)]" text={"Every play moves\nyour money."} />
               <Reveal as="p" className="serif mt-2 text-[clamp(26px,3.6vw,48px)] italic leading-tight text-[var(--ink-2)]" text="Sideline tells you which one." delay={4} />
             </div>
@@ -81,12 +90,12 @@ export default function Hero() {
           </div>
 
           <div className="mt-8 grid items-stretch gap-6 lg:grid-cols-[1fr_340px]">
-            <motion.figure style={{ rotateX: rx, rotateY: ry, transformPerspective: 1400 }} className="relative overflow-hidden rounded-2xl border border-[var(--rule)] chart-paper will-change-transform">
-              <figcaption className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--rule)] px-4 py-2.5 mono text-[11px] text-[var(--ink-3)]">
+            <motion.figure style={{ rotateX: rx, rotateY: ry, transformPerspective: 1400 }} className="glass relative overflow-hidden rounded-2xl will-change-transform">
+              <figcaption className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] px-4 py-2.5 mono text-[11px] text-[var(--ink-3)]">
                 <span>{GAME.away} at {GAME.home} · {GAME.league} · {GAME.date}</span>
                 <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[var(--needle)]" />real Polymarket prices via Jupiter</span>
               </figcaption>
-              <div className="relative">
+              <div className="relative chart-paper !bg-transparent">
                 <div className="relative">
                 <motion.div aria-hidden className={`absolute inset-0 ${ready ? "" : "hero-clip-init"}`} style={{ clipPath: clip }}>
                   <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="block h-full w-full">
@@ -135,10 +144,10 @@ export default function Hero() {
             </motion.figure>
 
             <div className="flex flex-col gap-4 lg:h-full">
-              <div className="rounded-2xl border border-[var(--rule)] bg-[var(--paper-2)] p-4 lg:flex lg:flex-1 lg:flex-col">
+              <div className="glass rounded-2xl p-4 lg:flex lg:flex-1 lg:flex-col">
                 <div className="mono text-[11px] uppercase tracking-wider text-[var(--ink-3)]">${STAKE} on {GAME.team} at kickoff</div>
                 <div className="mt-1 flex items-baseline gap-3 mono">
-                  <span ref={valueRef} className="text-3xl font-bold">{fmtUsd(CONTRACTS * priceAt(GAME.series, T1))}</span>
+                  <span ref={valueRef} className="text-[40px] font-bold leading-none tracking-tight">{fmtUsd(CONTRACTS * priceAt(GAME.series, T1))}</span>
                   <span ref={priceRef} className="text-sm text-[var(--ink-2)]">{fmtC(priceAt(GAME.series, T1))}</span>
                 </div>
                 <ol className="mt-4 hidden space-y-2 border-t border-[var(--rule)] pt-3 lg:block" aria-label="Plays that moved it">
@@ -169,7 +178,7 @@ function Pitch() {
     <>
       <p className="lede">Your positions, synced to the game. Every swing tied to the play that caused it, explained in one line, checked against Kalshi and the ESPN model, with your exit one signature away.</p>
       <div className="mt-4 flex flex-wrap gap-3">
-        <a href="#replay" className="btn btn-primary">Watch a real replay</a>
+        <a href="#replay" className="btn btn-primary">Watch a real replay <span className="arr" aria-hidden>→</span></a>
         <Link href="/app" className="btn btn-ghost">Open the app</Link>
       </div>
     </>

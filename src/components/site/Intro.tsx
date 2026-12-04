@@ -4,25 +4,48 @@ import Link from "next/link";
 import { Reveal } from "./Motion";
 import { CONTRACTS, GAME, QUAKES, fmtC, fmtUsd } from "./trace";
 
+const NAV = [["#story", "How it works"], ["#replay", "Replay"], ["#faq", "FAQ"]] as const;
+
 export function SiteNav() {
   const [scrolled, setScrolled] = useState(false);
+  const [ind, setInd] = useState<{ left: number; width: number; on: boolean }>({ left: 0, width: 0, on: false });
+  const pill = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 24);
     on(); window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, []);
+  // the pill under the hovered link glides between items, then settles back to the section in view
+  const [active, setActive] = useState<string | null>(null);
+  useEffect(() => {
+    const ids = NAV.map(([h]) => h.slice(1));
+    const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) setActive(`#${e.target.id}`); }, { rootMargin: "-45% 0px -50% 0px" });
+    ids.forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+    return () => io.disconnect();
+  }, []);
+  const moveTo = (el: HTMLElement | null) => {
+    if (!el || !pill.current) return setInd((i) => ({ ...i, on: false }));
+    const a = el.getBoundingClientRect(), b = pill.current.getBoundingClientRect();
+    setInd({ left: a.left - b.left, width: a.width, on: true });
+  };
+  useEffect(() => { moveTo(active ? pill.current?.querySelector<HTMLElement>(`a[href="${active}"]`) ?? null : null); }, [active]);
   return (
-    <header className={`fixed inset-x-0 top-0 z-40 transition-[background-color,border-color] duration-300 ${scrolled ? "border-b border-[var(--rule)] bg-[#0b0d10]/80 backdrop-blur-md" : "border-b border-transparent"}`}>
-      <nav className="wrap flex h-16 items-center justify-between" aria-label="Main">
-        <Link href="/" className="flex items-center gap-2.5 rounded-lg">
+    <header className={`fixed inset-x-0 top-0 z-40 transition-[background-color,border-color,backdrop-filter] duration-500 ${scrolled ? "border-b border-white/[0.06] bg-[#0b0d10]/55 backdrop-blur-xl" : "border-b border-transparent"}`}>
+      <nav className="wrap grid h-16 grid-cols-[1fr_auto] items-center md:grid-cols-[1fr_auto_1fr]" aria-label="Main">
+        <Link href="/" className="flex items-center gap-2.5 justify-self-start rounded-lg">
           <img src="/icon.svg" alt="" className="h-8 w-8" />
-          <span className="text-[17px] font-semibold tracking-tight">Sideline</span>
+          <span className="text-[17px] font-bold tracking-tight">Sideline</span>
         </Link>
-        <div className="flex items-center gap-5 text-[14px]">
-          <a href="#story" className="link hidden md:inline">How it works</a>
-          <a href="#replay" className="link hidden md:inline">Replay</a>
-          <a href="#faq" className="link hidden md:inline">FAQ</a>
-          <Link href="/app" className="btn btn-primary !h-10 !px-4 !text-[14px]">Open the app</Link>
+        <div ref={pill} className="pill-nav relative hidden items-center gap-1 rounded-full p-1 text-[13.5px] font-medium md:flex"
+          onPointerLeave={() => moveTo(active ? pill.current?.querySelector<HTMLElement>(`a[href="${active}"]`) ?? null : null)}>
+          <span aria-hidden className="pill-ind" style={{ left: ind.left, width: ind.width, opacity: ind.on ? 1 : 0 }} />
+          {NAV.map(([h, l]) => (
+            <a key={h} href={h} onPointerEnter={(e) => moveTo(e.currentTarget)} className={`rounded-full px-4 py-1.5 transition-colors duration-300 ${active === h ? "text-[var(--ink)]" : "text-[var(--ink-2)] hover:text-[var(--ink)]"}`}>{l}</a>
+          ))}
+        </div>
+        <div className="flex items-center gap-2 justify-self-end">
+          <Link href="/w/demo" className="hidden rounded-full border border-white/[0.08] bg-white/[0.03] px-4 py-2 text-[13.5px] font-medium text-[var(--ink-2)] backdrop-blur transition-colors hover:border-white/20 hover:text-[var(--ink)] lg:inline-flex">Live wallet</Link>
+          <Link href="/app" className="btn btn-primary !h-10 !rounded-full !px-5 !text-[14px]">Open the app <span className="arr" aria-hidden>→</span></Link>
         </div>
       </nav>
     </header>
