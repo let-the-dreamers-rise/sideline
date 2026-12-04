@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { VersionedTransaction } from "@solana/web3.js";
 import type { Position } from "@/lib/types";
@@ -17,7 +17,7 @@ type Built = {
 const b64ToBytes = (b: string) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
 const bytesToB64 = (u: Uint8Array) => btoa(String.fromCharCode(...u));
 
-export default function ExitPanel({ p, onDone }: { p: Position; onDone?: () => void }) {
+export default function ExitPanel({ p, onDone, auto }: { p: Position; onDone?: () => void; auto?: boolean }) {
   const wallet = useWallet();
   const [built, setBuilt] = useState<Built | null>(null);
   const [state, setState] = useState<"idle" | "building" | "ready" | "signing" | "sent" | "error">("idle");
@@ -32,6 +32,9 @@ export default function ExitPanel({ p, onDone }: { p: Position; onDone?: () => v
     if (!r.ok || !j.transaction) { setErr(j.error || "Could not build the exit"); setState("error"); return; }
     setBuilt(j); setState("ready");
   }
+
+  const autoed = useRef(false);
+  useEffect(() => { if (auto && !autoed.current && p.sellPrice > 0.001) { autoed.current = true; build(); } });
 
   async function sign() {
     if (!built?.transaction || !wallet.signTransaction) return;

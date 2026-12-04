@@ -7,6 +7,7 @@ import { cents, pct, usd, LEAGUE_NAME } from "@/lib/fmt";
 import { fallbackLine } from "@/lib/lines";
 import PriceChart, { type Line } from "./PriceChart";
 import ExitPanel from "./ExitPanel";
+import RuleCard from "./RuleCard";
 
 const PALETTE = ["#ffb547", "#6cb6ff", "#c58cff"];
 
@@ -402,6 +403,11 @@ function Board({ ctx, positions, compact, share }: { ctx: GameContext; positions
               );
             })}
           </div>
+
+          {focus && h0 && focus.series.length > 0 && !isPre && (
+            <RuleCard series={focus.series} plays={ctx.plays} side={h0.side} contracts={h0.contracts} start={ctx.beginAt || from} head={head}
+              isLive={!!isLive} isPost={isPost} position={h0.position} label={`${h0.label} ${h0.side}`} periodName={(n) => periodName(ctx.league, n)} />
+          )}
 
           {isPost && focus && h0 && head >= to - 60 && <Hindsight o={focus} h={h0} from={ctx.beginAt || from} to={to} />}
         </aside>
