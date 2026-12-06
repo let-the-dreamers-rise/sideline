@@ -444,10 +444,17 @@ function Opinion({ label, sub, v, strong }: { label: string; sub: string; v?: nu
   );
 }
 
+// Team logo, falling back to a colour badge with the abbreviation if the image fails to load.
+function TeamLogo({ t }: { t: { abbr: string; logo?: string; color?: string } }) {
+  const [bad, setBad] = useState(false);
+  if (t.logo && !bad) return <img src={t.logo} alt="" onError={() => setBad(true)} className="h-10 w-10 shrink-0 object-contain sm:h-12 sm:w-12" />;
+  return <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-[11px] font-bold text-white sm:h-12 sm:w-12" style={{ background: t.color || "#2a323d" }}>{t.abbr.slice(0, 3)}</div>;
+}
+
 function TeamBlock({ t, score, right, poss }: { t: { name: string; abbr: string; logo?: string; color?: string }; score: number; right?: boolean; poss?: boolean }) {
   return (
     <div className={`flex min-w-0 flex-1 items-center gap-3 ${right ? "flex-row-reverse text-right" : ""}`}>
-      {t.logo ? <img src={t.logo} alt="" className="h-10 w-10 shrink-0 object-contain sm:h-12 sm:w-12" /> : <div className="h-10 w-10 rounded-full" style={{ background: t.color }} />}
+      <TeamLogo t={t} />
       <div className="min-w-0">
         <div className="truncate text-sm font-semibold text-mute sm:text-base">{t.name}{poss ? " •" : ""}</div>
         <div className="num display text-4xl sm:text-5xl">{score}</div>

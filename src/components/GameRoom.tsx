@@ -14,9 +14,15 @@ export default function GameRoom({ eventId, share }: { eventId: string; share: S
   const [mine, setMine] = useState<Position[] | null>(null);
   useEffect(() => {
     if (!active) { setMine([]); return; }
-    getWallet(active)
-      .then((j) => setMine(j.games.find((g) => g.eventId === eventId)?.positions.filter((p) => p.status === "open") ?? []))
-      .catch(() => setMine([]));
+    let live = true;
+    const load = (first: boolean) =>
+      getWallet(active)
+        .then((j) => live && setMine(j.games.find((g) => g.eventId === eventId)?.positions.filter((p) => p.status === "open") ?? []))
+        .catch(() => live && first && setMine([]));
+    load(true);
+    // keep the bid (and so the exit price) fresh while the game moves
+    const id = setInterval(() => load(false), 30000);
+    return () => { live = false; clearInterval(id); };
   }, [active, eventId]);
   return (
     <>

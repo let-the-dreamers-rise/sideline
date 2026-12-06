@@ -326,7 +326,7 @@ export const Exit: React.FC<{ dur: number }> = ({ dur }) => {
 /* ───────────── S08 why Solana / who / what next ───────────── */
 export const VISION_CARDS: { words: string[]; accent: number[]; sub?: string }[] = [
   { words: 'Polymarket positions settle on Solana through Jupiter.'.split(' '), accent: [4], sub: 'public · readable in one call · exitable with one signature' },
-  { words: 'Next: a push alert the second a play moves your money.'.split(' '), accent: [2, 3], sub: 'then every league, and every live event a market can follow' },
+  { words: 'Next: a push alert even when Sideline is closed.'.split(' '), accent: [2, 3], sub: 'then every league, and every live event a market can follow' },
   { words: "Built for Solana's Request for Startups: game-day mode.".split(' '), accent: [6, 7], sub: 'live today: Polymarket via Jupiter · Kalshi as cross-check' },
   { words: 'Built by Ashwin Goyal.'.split(' '), accent: [2, 3], sub: 'solo builder · Mezo Buildathon winner' },
 ];

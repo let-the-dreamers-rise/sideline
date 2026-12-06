@@ -1,7 +1,8 @@
 import React from 'react';
 import { AbsoluteFill, Audio, Sequence, interpolate, staticFile } from 'remotion';
 import { beatF, clamp } from './theme';
-import { Brand, ColdOpen, Exit, Outro, Problem, QUAKE_AT, Replay, REPLAY_A, SeismoScene, Vision, VISION_CARDS, Wallet } from './scenes';
+import { Brand, ColdOpen, Outro, Problem, QUAKE_AT, Replay, REPLAY_A, SeismoScene, Vision, VISION_CARDS } from './scenes';
+import { APP_PAGES, AppTour, Exit2, EXIT_CHECKS_AT, Live, LIVE_CUT, LIVE_R2, LIVE_SWING } from './scenes2';
 
 // Single source of truth for the timeline. Shot boundaries sit on the 123 BPM grid (beatF).
 const B = (a: number, b: number) => ({ from: beatF(a), dur: beatF(b) - beatF(a) });
@@ -11,10 +12,11 @@ export const SHOTS = {
   brand: B(35, 47),
   seismo: B(47, 95),
   replay: B(95, 139),
-  wallet: B(139, 166),
-  exit: B(166, 196),
-  vision: B(196, 236),
-  outro: { from: beatF(236), dur: 225 },
+  live: B(139, 183),
+  exit: B(183, 217),
+  app: B(217, 253),
+  vision: B(253, 293),
+  outro: { from: beatF(293), dur: 225 },
 };
 export const TOTAL = SHOTS.outro.from + SHOTS.outro.dur;
 
@@ -41,10 +43,14 @@ export const SFX: Pin[] = [
   pin(s.seismo.from + 530, 'sweep-digital.mp3', 0.9, 'Kalshi line draws'),
   pin(s.replay.from + 10, 'whoosh-fast.mp3', 0.9, 'footage window rises'),
   pin(s.replay.from + REPLAY_A, 'swoosh-quick.mp3', 0.7, 'cut to later in the game'),
-  pin(s.wallet.from + 120, 'whoosh-fast.mp3', 0.8, 'push to P&L'),
-  pin(s.wallet.from + 250, 'whoosh-fast.mp3', 0.7, 'push to positions'),
+  pin(s.live.from + 10, 'whoosh-fast.mp3', 0.85, 'live window rises'),
+  pin(s.live.from + LIVE_CUT, 'swoosh-quick.mp3', 0.7, 'cut to the game room'),
+  pin(s.live.from + LIVE_R2, 'switch-click-quick.mp3', 0.6, 'next play lands'),
+  pin(s.live.from + LIVE_SWING, 'bass-hit-short.mp3', 0.7, 'the sack lands'),
   pin(s.exit.from + 96, 'switch-click-quick.mp3', 0.8, 'tap Exit'),
   pin(s.exit.from + 150, 'lock-quick.mp3', 0.7, 'transaction ready'),
+  pin(s.exit.from + EXIT_CHECKS_AT, 'sparkle.mp3', 0.45, 'checks pass 7/7', 100),
+  ...APP_PAGES.map((_, i) => pin(s.app.from + 20 + Math.round(((s.app.dur - 20) * i) / APP_PAGES.length), 'swoosh-quick.mp3', 0.75 - i * 0.08, `app page ${i + 1}`)),
   ...VISION_CARDS.map((_, i) => pin(per(s.vision, VISION_CARDS.length, i) + 8, 'swoosh-quick.mp3', 0.85 - i * 0.1, `vision card ${i + 1}`)),
   pin(s.outro.from, 'riser-cine.mp3', 0.7, 'riser peaks into the lockup', 40),
   pin(s.outro.from + 2, 'impact-cine-big.mp3', 0.9, 'lockup lands (loudest moment)', 200),
@@ -66,8 +72,9 @@ export const Main: React.FC<{ bgm: boolean }> = ({ bgm }) => (
     <Sequence from={s.brand.from} durationInFrames={s.brand.dur}><Brand dur={s.brand.dur} /></Sequence>
     <Sequence from={s.seismo.from} durationInFrames={s.seismo.dur}><SeismoScene dur={s.seismo.dur} /></Sequence>
     <Sequence from={s.replay.from} durationInFrames={s.replay.dur}><Replay dur={s.replay.dur} /></Sequence>
-    <Sequence from={s.wallet.from} durationInFrames={s.wallet.dur}><Wallet dur={s.wallet.dur} /></Sequence>
-    <Sequence from={s.exit.from} durationInFrames={s.exit.dur}><Exit dur={s.exit.dur} /></Sequence>
+    <Sequence from={s.live.from} durationInFrames={s.live.dur}><Live dur={s.live.dur} /></Sequence>
+    <Sequence from={s.exit.from} durationInFrames={s.exit.dur}><Exit2 dur={s.exit.dur} /></Sequence>
+    <Sequence from={s.app.from} durationInFrames={s.app.dur}><AppTour dur={s.app.dur} /></Sequence>
     <Sequence from={s.vision.from} durationInFrames={s.vision.dur}><Vision dur={s.vision.dur} /></Sequence>
     <Sequence from={s.outro.from} durationInFrames={s.outro.dur}><Outro dur={s.outro.dur} /></Sequence>
     {bgm && (
