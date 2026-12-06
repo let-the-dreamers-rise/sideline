@@ -8,7 +8,6 @@ import { fallbackLine } from "@/lib/lines";
 import PriceChart, { type Line } from "./PriceChart";
 import ExitPanel from "./ExitPanel";
 import RuleCard from "./RuleCard";
-import { getState, pushAlert } from "@/lib/store";
 
 const PALETTE = ["#ffb547", "#6cb6ff", "#c58cff"];
 
@@ -161,14 +160,9 @@ function Board({ ctx, positions, compact, share }: { ctx: GameContext; positions
     if (first) return;
     const up = holdings[0]?.side === "NO" ? moment.delta < 0 : moment.delta > 0;
     setFlash({ id: moment.play.id, up });
-    const h = holdings[0];
-    const move = h ? (h.side === "YES" ? moment.delta : -moment.delta) : 0;
-    const usdMove = h ? move * h.contracts : 0;
-    // real money on a live game: every big swing lands in the Alerts inbox (and as a notification if allowed)
-    if (isLive && h?.position && Math.abs(move) * 100 >= getState().prefs.swingCents) {
-      pushAlert({ id: `swing:${h.position.pubkey}:${moment.play.id}`, t: Date.now(), kind: "swing", usd: usdMove, eventId: ctx.eventId, positionPubkey: h.position.pubkey,
-        title: `${usdMove >= 0 ? "+" : "−"}$${Math.abs(usdMove).toFixed(2)} · ${g?.name ?? ctx.title}`, body: `${moment.play.type ? moment.play.type + ": " : ""}${moment.play.text.slice(0, 140)}` }, document.hidden);
-    } else if (isLive && alerts && typeof Notification !== "undefined" && Notification.permission === "granted" && document.hidden) {
+    if (isLive && alerts && typeof Notification !== "undefined" && Notification.permission === "granted" && document.hidden) {
+      const h = holdings[0];
+      const usdMove = h ? (h.side === "YES" ? moment.delta : -moment.delta) * h.contracts : 0;
       try { new Notification(`${usdMove >= 0 ? "+" : "−"}$${Math.abs(usdMove).toFixed(2)} · ${g?.name ?? ctx.title}`, { body: moment.play.text.slice(0, 140), icon: "/icon.svg", tag: moment.play.id }); } catch { /* ignore */ }
     }
     const id = setTimeout(() => setFlash(null), 1700);

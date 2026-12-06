@@ -10,7 +10,7 @@ import { decodeRule, describe, encodeRule, firstFire, settle, type ExitRule } fr
 import ExitPanel from "./ExitPanel";
 import { RuleChips } from "./ui";
 import Link from "next/link";
-import { pushAlert, setDefaultRule, setRule as saveRule, useStore } from "@/lib/store";
+import { getState, pushAlert, setDefaultRule, setRule as saveRule, useStore } from "@/lib/store";
 
 type Result = { rule: string; label: string; legs: number; fired: number; helped: number; hurt: number; netUsd: number; staked: number };
 type Backtest = { games: { eventId: string }[]; results: Result[] };
@@ -43,6 +43,17 @@ export default function RuleCard({ series, plays, side, contracts, start, head, 
   const best = bt?.results.filter((r) => r.fired >= 3).sort((a, b) => b.netUsd - a.netUsd)[0];
 
   // live: alert once when it fires
+  // real money on a live game: each big swing goes to the Alerts inbox (and a notification if allowed)
+  const lastSwing = swings.filter((s) => s.play.t <= head).at(-1);
+  useEffect(() => {
+    if (!isLive || !position || !lastSwing) return;
+    const move = side === "YES" ? lastSwing.delta : -lastSwing.delta;
+    if (Math.abs(move) * 100 < getState().prefs.swingCents || Date.now() / 1000 - lastSwing.play.t > 15 * 60) return;
+    const u = move * contracts;
+    pushAlert({ id: `swing:${position.pubkey}:${lastSwing.play.id}`, t: Date.now(), kind: "swing", usd: u, eventId: position.eventId, positionPubkey: position.pubkey,
+      title: `${u >= 0 ? "+" : "−"}$${Math.abs(u).toFixed(2)} · ${position.eventTitle}`, body: `${lastSwing.play.type ? lastSwing.play.type + ": " : ""}${lastSwing.play.text.slice(0, 140)}` }, document.hidden);
+  }, [isLive, position, lastSwing, side, contracts]);
+
   const told = useRef<string | null>(null);
   useEffect(() => {
     if (!fire || !isLive || told.current === `${fire.t}`) return;
