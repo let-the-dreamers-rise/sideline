@@ -68,6 +68,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen">
+      <style>{".side-wallet .wallet-adapter-dropdown{width:100%}.side-wallet .wallet-adapter-button{width:100%;justify-content:center}"}</style>
       <div aria-hidden className="app-atmo pointer-events-none fixed inset-x-0 top-0 -z-10 h-[90vh] overflow-hidden">
         <div className="beam beam-l" /><div className="beam beam-r" />
         <div className="field absolute inset-0"><Floodlight intensity={0.36} focus={[0.72, 0.16]} /></div>
