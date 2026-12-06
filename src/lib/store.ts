@@ -38,7 +38,11 @@ function set(fn: (s: State) => State) {
   state = fn(state);
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* quota or private mode */ }
   subs.forEach((f) => f());
+  // phone alerts on: the server keeper gets the new wallet/rules (debounced, no-op when off)
+  const key = JSON.stringify([state.active, state.defaultRule, state.rules]);
+  if (key !== lastSync) { lastSync = key; clearTimeout(syncT); syncT = setTimeout(() => { import("./phone").then((m) => m.syncPhone()).catch(() => {}); }, 1200); }
 }
+let lastSync = "", syncT: ReturnType<typeof setTimeout> | undefined;
 
 export function getState(): State { load(); return state; }
 const subscribe = (f: () => void) => { load(); subs.add(f); return () => { subs.delete(f); }; };

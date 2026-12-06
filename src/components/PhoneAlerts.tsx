@@ -2,7 +2,7 @@
 // "Alert my phone": hands the active wallet's exit rules to the server keeper, which checks live bids
 // every minute and pushes to this device when a rule fires, even with Sideline closed.
 import { useEffect, useState } from "react";
-import { disablePhone, enablePhone, phoneState, syncPhone, testPhone, type PhoneState } from "@/lib/phone";
+import { disablePhone, enablePhone, phoneState, testPhone, type PhoneState } from "@/lib/phone";
 import { useStore } from "@/lib/store";
 
 type Stats = { on: boolean; watches?: number; alertsSent?: number; lastTick?: string | null; ticks24h?: number; schedule?: string };
@@ -11,12 +11,6 @@ function ago(iso?: string | null) {
   if (!iso) return "not yet";
   const s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000));
   return s < 90 ? `${s}s ago` : `${Math.round(s / 60)} min ago`;
-}
-
-export function PhoneAlertsSync() {
-  const key = useStore((s) => JSON.stringify([s.active, s.defaultRule, s.rules]));
-  useEffect(() => { const t = setTimeout(() => { syncPhone(); }, 1200); return () => clearTimeout(t); }, [key]);
-  return null;
 }
 
 export default function PhoneAlerts() {

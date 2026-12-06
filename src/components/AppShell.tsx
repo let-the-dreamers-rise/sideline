@@ -7,7 +7,6 @@ import { useEffect, useRef, useState } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import Floodlight from "./Floodlight";
-import { PhoneAlertsSync } from "./PhoneAlerts";
 import { setActive, useStore, watch } from "@/lib/store";
 import { short } from "@/lib/fmt";
 
@@ -69,7 +68,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen">
-      <PhoneAlertsSync />
       <style>{".side-wallet .wallet-adapter-dropdown{width:100%}.side-wallet .wallet-adapter-button{width:100%;justify-content:center}"}</style>
       <div aria-hidden className="app-atmo pointer-events-none fixed inset-x-0 top-0 -z-10 h-[90vh] overflow-hidden">
         <div className="beam beam-l" /><div className="beam beam-r" />
