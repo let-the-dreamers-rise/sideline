@@ -4,6 +4,9 @@ import { useWallet } from "@solana/wallet-adapter-react";
 import { VersionedTransaction } from "@solana/web3.js";
 import type { Position } from "@/lib/types";
 import { usd, cents } from "@/lib/fmt";
+import { verifyExit, type Verdict } from "@/lib/verify";
+
+type Sim = { ok?: boolean; units?: number | null; slot?: number; ms?: number; failedAt?: string[]; error?: string };
 
 type Built = {
   transaction?: string;
@@ -23,6 +26,8 @@ export default function ExitPanel({ p, onDone, auto }: { p: Position; onDone?: (
   const [state, setState] = useState<"idle" | "building" | "ready" | "signing" | "sent" | "error">("idle");
   const [sig, setSig] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [verdict, setVerdict] = useState<Verdict | null>(null);
+  const [sim, setSim] = useState<Sim | null>(null);
   const isOwner = wallet.publicKey?.toBase58() === p.owner;
 
   async function build() {
@@ -30,7 +35,11 @@ export default function ExitPanel({ p, onDone, auto }: { p: Position; onDone?: (
     const r = await fetch("/api/exit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ owner: p.owner, positionPubkey: p.pubkey }) });
     const j = (await r.json()) as Built;
     if (!r.ok || !j.transaction) { setErr(j.error || "Could not build the exit"); setState("error"); return; }
-    setBuilt(j); setState("ready");
+    let v: Verdict | null = null;
+    try { v = verifyExit(j.transaction, { owner: p.owner, positionPubkey: p.pubkey, blockhash: j.txMeta?.blockhash }); } catch (e) { setErr(`Could not decode Jupiter's transaction: ${(e as Error).message}`); setState("error"); return; }
+    setVerdict(v); setSim(null); setBuilt(j); setState("ready");
+    fetch("/api/simulate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ transaction: j.transaction }) })
+      .then((r) => r.json()).then(setSim).catch(() => setSim({ error: "simulation unavailable" }));
   }
 
   const autoed = useRef(false);
@@ -76,8 +85,25 @@ export default function ExitPanel({ p, onDone, auto }: { p: Position; onDone?: (
             <span>Blockhash</span><span className="truncate text-ink">{built.txMeta?.blockhash.slice(0, 12)}…</span>
             <span>Size</span><span className="text-ink">{Math.round((built.transaction!.length * 3) / 4)} bytes</span>
           </div>
+          {verdict && (
+            <div className="rounded-lg border border-line bg-panel/60 p-2.5">
+              <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-mute">
+                <span>Checked before you sign</span>
+                <span className={verdict.ok && sim?.ok !== false ? "text-up" : "text-down"}>{verdict.checks.filter((c) => c.ok).length + (sim?.ok ? 1 : 0)}/{verdict.checks.length + 1} passed</span>
+              </div>
+              <ul className="mt-1.5 space-y-1 text-[12px]">
+                {verdict.checks.map((c) => (
+                  <li key={c.id} className="flex gap-2"><span className={c.ok ? "text-up" : "text-down"}>{c.ok ? "✓" : "✕"}</span><span className="min-w-0"><span className="text-ink">{c.label}</span> <span className="num text-dim">· {c.detail}</span></span></li>
+                ))}
+                <li className="flex gap-2">
+                  <span className={sim == null ? "text-dim" : sim.ok ? "text-up" : "text-down"}>{sim == null ? "…" : sim.ok ? "✓" : "✕"}</span>
+                  <span className="min-w-0"><span className="text-ink">Mainnet dry run passes</span> <span className="num text-dim">· {sim == null ? "simulating…" : sim.ok ? `${sim.units?.toLocaleString()} CU, ${sim.ms} ms` : sim.error ?? sim.failedAt?.join(" ") ?? "rejected"}</span></span>
+                </li>
+              </ul>
+            </div>
+          )}
           {isOwner ? (
-            <button disabled={state === "signing"} onClick={sign} className="press w-full rounded-lg bg-up shadow-[0_10px_30px_-12px_rgba(49,227,160,.7)] px-3 py-2.5 text-sm font-bold text-bg disabled:opacity-60">
+            <button disabled={state === "signing" || !verdict?.ok || sim?.ok === false} onClick={sign} className="press w-full rounded-lg bg-up shadow-[0_10px_30px_-12px_rgba(49,227,160,.7)] px-3 py-2.5 text-sm font-bold text-bg disabled:opacity-60">
               {state === "signing" ? "Waiting for your wallet…" : "Sign & exit"}
             </button>
           ) : (

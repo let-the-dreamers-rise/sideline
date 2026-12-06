@@ -21,20 +21,47 @@ Built for the Solana Request for Startups item **"Game-day mode for prediction m
 
 Sideline never holds keys and never trades on its own. For a wallet you paste, it is read-only.
 
+## The problem, and who has it
+Sports are the largest share of prediction-market volume, and most of it is traded while the game is on. Yet a position on Polymarket or Kalshi sits in a tab that does not know the game exists: the price twitches, and the holder has to work out which play did it, whether the move is real, and how to get out, all within the minute before the price moves again. Sideline is the Solana Request for Startups item "Game-day mode for prediction markets", built end to end on mainnet data.
+
+## Why it has to be Solana
+Polymarket liquidity is reachable on Solana through Jupiter, so any wallet's positions are public accounts that can be read in one call and streamed live (`/api/stream/[addr]` relays `programSubscribe` on Jupiter's prediction program). Exiting is one transaction signed in the holder's own wallet. No account, no export, no custody.
+
+## Trust model: checked before you sign
+Sideline never signs and never holds keys. When you tap Exit, Jupiter builds an unsigned sell transaction, and Sideline refuses to enable the Sign button until the raw bytes pass every check in [`src/lib/verify.ts`](src/lib/verify.ts):
+
+| Check | Why |
+|---|---|
+| Your wallet is the fee payer | nobody else's account is debited |
+| Only your signature is missing | Jupiter's co-signature is already present; nothing waits on a third party |
+| Only Jupiter Prediction, Compute Budget and Associated Token Account are called | no hidden transfer or unknown program |
+| The transaction references this exact position account | it sells what you meant to sell |
+| Priority fee is capped | no surprise SOL cost |
+| The blockhash is the fresh one Jupiter returned | not a replayed transaction |
+| A dry run on Solana mainnet passes (`/api/simulate`, no signature, nothing sent) | Jupiter's program accepts it right now |
+
+`test/verify.test.ts` runs these checks on a real exit transaction captured from Jupiter for a public mainnet wallet (`test/fixtures/exit-tx.json`), then tampers with it (wrong owner, wrong position, stale blockhash, unknown program, missing co-signature) and asserts each one is refused.
+
+## Exit rules, backtested
+Pick a rule for the side you hold: a stop-loss, a bail-out when one play costs you N¢, or a take-profit. One pure engine ([`src/lib/rules.ts`](src/lib/rules.ts)) runs it three ways: live (alert plus a ready-to-sign exit), in replay (where it would have fired, and rule versus holding in dollars), and in [`/api/backtest`](https://sideline-smoky.vercel.app/api/backtest) over the last finished games, with 30 s reaction time and 1¢ slippage priced in. The honest result on the current sample: stop-losses lost money because underdogs came back, the 12¢ bail-out was roughly break-even, and an 80¢ take-profit came out ahead.
+
 ## How swings are attributed
 For each play, Sideline compares the outcome's price 30 s before the play's wallclock with the price 90 s after it, boosts scoring and turnover plays and plays whose ESPN win probability moved, and keeps one play per ~100 s cluster. See `src/lib/swings.ts`.
 
 ## Architecture
-- `src/app` Next.js 15 app router: landing (`/`), app (`/app`), wallet screen (`/w/[addr]`), game page (`/g/[id]`) and API routes (`/api/wallet`, `/api/game`, `/api/exit`, `/api/execute`, `/api/explain`, `/api/replays`, `/api/slate`, `/api/demo-wallet`).
-- `src/lib` data adapters: `jup.ts` (positions, prices, exit build), `kalshi.ts`, `espn.ts`, `poly.ts` (minute history), `swings.ts` (attribution), `explain.ts` (one-line explanations).
+- `src/app` Next.js 15 app router: landing (`/`), app (`/app`), wallet screen (`/w/[addr]`), game page (`/g/[id]`) and API routes (`/api/wallet`, `/api/game`, `/api/exit`, `/api/simulate`, `/api/execute`, `/api/backtest`, `/api/stream`, `/api/explain`, `/api/replays`, `/api/slate`, `/api/demo-wallet`).
+- `src/lib` data adapters: `jup.ts` (positions, prices, exit build), `kalshi.ts`, `espn.ts`, `poly.ts` (minute history), `swings.ts` (attribution), `rules.ts` (exit rules), `verify.ts` (pre-sign checks), `explain.ts` (one-line explanations).
 - `src/components` the game board, price chart, exit panel and the landing site (`site/`).
 - `video/` the pitch video, built in Remotion from real captures of the running app (see below).
 
-## Run
+## Run and test
 ```
 npm install
-npm run dev
+npm run dev        # http://localhost:3000
+npm test           # 16 tests: tx verifier on a real Jupiter exit, swing attribution, exit-rule engine
+npm run typecheck
 ```
+CI (`.github/workflows/ci.yml`) runs typecheck, tests and a production build on every push.
 Optional env: `JUP_API_KEY` (higher Jupiter rate limit), `AI_GATEWAY_API_KEY` (Claude lines outside Vercel), `NEXT_PUBLIC_RPC_URL`.
 
 Jupiter's prediction API is in beta and blocks some regions (including the US and South Korea). Prediction markets are not legal everywhere; trading goes through Jupiter, which applies its own eligibility rules.
@@ -47,5 +74,10 @@ npx remotion render src/index.ts SidelinePitch out/promo.mp4
 npx remotion render src/index.ts SidelinePitch out/promo-nobgm.mp4 --props='{"bgm":false}'
 ```
 Music and sound effects come from the free-for-commercial-use library bundled with the video-shotcraft toolkit.
+
+## What is real and what is not
+- Real: every position, price, play and Kalshi quote is read live from mainnet APIs; exits are real transactions built by Jupiter and dry-run on mainnet.
+- Not yet: Sideline has not sent an exit for a wallet it controls (zero-spend build), so the Sign path is exercised by the owner of the wallet you paste. The Claude explanation line needs Vercel AI Gateway credit; without it the same sentence is written deterministically from the numbers, and `GET /api/explain` says which.
+- Alerts reach you while the Sideline tab is open (desktop, or a phone with the tab in the foreground). A server-side push for a closed tab is the next step.
 
 Not financial advice.

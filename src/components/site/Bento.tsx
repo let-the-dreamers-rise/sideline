@@ -38,7 +38,7 @@ export default function Bento() {
           </Card>
         </div>
         <div className="md:col-span-2" style={{ ["--i" as string]: 2 }}>
-          <Card title="A real exit, not a link" body="One tap builds the sell transaction on Jupiter for that exact position. You sign it in Phantom, Solflare or Backpack." className="h-full">
+          <Card title="A real exit, not a link" body="One tap builds the sell on Jupiter for that exact position. Sideline decodes it and dry-runs it on mainnet before Sign turns on. You sign in Phantom, Solflare or Backpack." className="h-full">
             <div className="h-[150px] overflow-hidden rounded-lg border border-[var(--rule)] bg-[var(--paper)] p-3 mono text-[11px] leading-5 text-[var(--ink-3)] [mask-image:linear-gradient(transparent,#000_20%,#000_80%,transparent)]">
               <div style={{ animation: "bytes 9s linear infinite" }}>
                 {Array.from({ length: 24 }, (_, k) => <div key={k}>{((k * 2654435761) >>> 0).toString(16).padStart(8, "0")} {((k * 40503 + 77) >>> 0).toString(16).padStart(6, "0")} …</div>)}

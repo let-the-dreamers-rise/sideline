@@ -1,0 +1,20 @@
+{
+ "capturedAt": "2026-12-06T04:54:36.547Z",
+ "note": "Real unsigned exit built by Jupiter's Prediction API (DELETE /positions/{pubkey}) for a public mainnet wallet. Never signed.",
+ "owner": "8xg14Ua8exaifhSkbwfX59HWf5DWu89uCfhvQwiGGBBz",
+ "positionPubkey": "5pafNjiFYBUPVoLzKgjGuYkiqsVTcjhNziWARpJixBkz",
+ "transaction": "AgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADS62s84PN5N14TPGnkpAI2P0ZDjWgSLKGHbD1kz+kVxSFT2J9kARWNGT9Ri3z4Jdufc/fTCl9vOIrt7PXv4pYIgAIBBgx2RNoB9DU072F9zv+6DhDkXgyQH5YWt3pms8jEdyDAzYpI+E5Qg1NtOawuU241JvUbkDGLCMTmdMsZd8yesS2gR58baHZNh59MTJzohQ5SK5eDt2fg53Q1UT4xwtbbi+d49q6m+06zx7wN5XtZVx18s3hoX+Tit4uc4dciiYowTam63dZeP9AzHawZHsFqiA4fITDDbeUnkgG06hsp5PV5syJ8z0y5DoaKW29duffIWvRxF0TQb9PPZev9+ir4MYYfutJS4Lz0gzCCjJa14ZeMy5g9rb9pGW/59tkKb29aMiYPKjkhvu/RimyzI/JA9oOxhdjOnGac+YTEY1WjL20hjJclj04kifG7PRApFI4NgwtaE5na/xCEBI572Nvp+FkDBkZv5SEXMv/srbpyw5vnvIzlu8X3EmssQ5s6QAAAAASWmnM222lIweUWwz+Ue/cr5jTUZr1A53p+4ikQNTACBt324ddloZPZy+FGzut5rBy0he1fWzeROoz1hX7/AKkJMszropo72uZvEQYLCyX9xoq3x0gaz+NHSJf0SV+GNQQJAAkDUMMAAAAAAAAJAAUC8EkCAAgGAAQACgwLAQEHDQAAAQ0CAwYECgULCAxtlu0RPTvAfDQgAAAAMjVkMWJjNjlhNDM1NDY4N2JlZTY1NTM5Y2M4NDVhNTcgAAAAZjBlMjY0MjQ5NmI3ZjhkNmM2ZDk4M2YwNTZhYmI3ZjIBAKBaowIAAAAAkF8BAAAAAAAAAAAAAAAAAAAAAAFS/LtlOFIqbeHphq+FUwEIanitliMNofwBm1bdlcuougACBQE=",
+ "txMeta": {
+  "blockhash": "cubeuFQzTKJK3LCPGeUi97XL8Bn4Kfj1BWdcDRqBz5z",
+  "lastValidBlockHeight": 456063756
+ },
+ "requiredSigners": [
+  "8xg14Ua8exaifhSkbwfX59HWf5DWu89uCfhvQwiGGBBz"
+ ],
+ "order": {
+  "contractsDecimal": "44.26",
+  "minSellPriceUsd": "90000",
+  "isYes": true,
+  "positionPubkey": "5pafNjiFYBUPVoLzKgjGuYkiqsVTcjhNziWARpJixBkz"
+ }
+}
