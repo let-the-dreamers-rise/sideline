@@ -8,6 +8,7 @@ import { attribute } from "@/lib/swings";
 import { cents, usd } from "@/lib/fmt";
 import { decodeRule, describe, encodeRule, firstFire, settle, type ExitRule } from "@/lib/rules";
 import ExitPanel from "./ExitPanel";
+import { blinkUrl } from "@/lib/actions";
 import { RuleChips } from "./ui";
 import Link from "next/link";
 import { getState, pushAlert, setDefaultRule, setRule as saveRule, useStore } from "@/lib/store";
@@ -63,7 +64,7 @@ export default function RuleCard({ series, plays, side, contracts, start, head, 
     pushAlert({
       id: `rule:${position?.pubkey ?? label}:${fire.t}`, t: Date.now(), kind: "rule",
       title: `Exit rule fired · ${label}`, body: `${fire.reason}${fire.play ? ` on ${fire.play.type || "a play"}` : ""}. Your exit is ready to sign.`,
-      eventId: position?.eventId, positionPubkey: position?.pubkey, usd: contracts * fire.price,
+      eventId: position?.eventId, positionPubkey: position?.pubkey, owner: position?.owner, usd: contracts * fire.price,
     }, fresh);
   }, [fire, isLive, label, position, contracts]);
 
@@ -92,6 +93,11 @@ export default function RuleCard({ series, plays, side, contracts, start, head, 
             <span className="text-mute">Rule vs holding</span><span className={diff >= 0 ? "text-up" : "text-down"}><b>{usd(diff, true)}</b></span>
           </div>
           {isLive && position && position.status === "open" && <ExitPanel p={position} auto />}
+          {isLive && position && position.status === "open" && (
+            <a href={blinkUrl(location.origin, position.owner, position.pubkey)} target="_blank" rel="noreferrer" className="mt-2 block text-center text-[12px] text-mute underline underline-offset-2 hover:text-ink">
+              Not at your computer? Exit from any Solana wallet with this Blink
+            </a>
+          )}
           {isLive && !position && <p className="mt-1.5 text-[12px] text-mute">With a real position, Sideline builds the Jupiter exit here the moment the rule fires. You sign once.</p>}
         </div>
       ) : rule ? (

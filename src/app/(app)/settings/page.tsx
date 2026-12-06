@@ -4,6 +4,7 @@ import Link from "next/link";
 import { PageHeader, RuleChips } from "@/components/ui";
 import { exportState, renameWallet, resetAll, setActive, setDefaultRule, setPrefs, unwatch, useStore } from "@/lib/store";
 import { LEAGUE_NAME, short } from "@/lib/fmt";
+import PhoneAlerts from "@/components/PhoneAlerts";
 
 export default function Settings() {
   const wallets = useStore((s) => s.wallets);
@@ -21,7 +22,7 @@ export default function Settings() {
 
   return (
     <>
-      <PageHeader kicker="Settings" title="Settings" sub="Everything here is stored in this browser only. Sideline has no account and keeps no copy of your wallets or rules." />
+      <PageHeader kicker="Settings" title="Settings" sub="Everything here is stored in this browser only. Sideline has no account. The one exception is phone alerts, which you switch on yourself." />
       <div className="space-y-5">
         <Card title="Wallets you watch" sub="The active wallet drives Portfolio, Rules and History.">
           {!wallets.length && <p className="text-[13px] text-mute">None yet. <Link href="/portfolio" className="text-amber underline">Add a wallet</Link></p>}
@@ -46,7 +47,11 @@ export default function Settings() {
           <Link href="/rules" className="mt-2 inline-block text-[12px] text-mute underline">Per-position rules</Link>
         </Card>
 
-        <Card title="Alerts" sub="Notifications while Sideline is open in a tab or installed on your home screen.">
+        <Card title="Phone alerts, even with Sideline closed" sub="A server keeper checks your live positions every minute against your exit rules and pushes to this device when one fires. Tap the alert to exit.">
+          <PhoneAlerts />
+        </Card>
+
+        <Card title="In-app alerts" sub="Notifications while Sideline is open in a tab.">
           <div className="flex flex-wrap items-center gap-3 text-[13px]">
             <span>Browser permission: <b className={perm === "granted" ? "text-up" : "text-mute"}>{perm}</b></span>
             <label className="flex items-center gap-2"><input type="checkbox" className="accent-amber" checked={prefs.notify} disabled={perm !== "granted"} onChange={(e) => setPrefs({ notify: e.target.checked })} /> Notify me</label>

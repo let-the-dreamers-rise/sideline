@@ -1,5 +1,6 @@
 "use client";
 // Alert inbox: rules that fired, big swings on money you hold, exits you sent.
+import { blinkUrl } from "@/lib/actions";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Empty, PageHeader, timeAgo } from "@/components/ui";
@@ -85,6 +86,7 @@ export default function Alerts() {
                   <div className="mt-1.5 flex flex-wrap gap-3 text-[12px]">
                     <span className="text-dim">{KIND[a.kind].name}{a.usd != null && a.kind !== "swing" ? ` · ${usd(a.usd)}` : ""}</span>
                     {a.eventId && <Link href={`/g/${a.eventId}`} className="text-amber underline-offset-2 hover:underline">{a.kind === "rule" ? "Open game room to exit" : "Game room"}</Link>}
+                    {a.kind === "rule" && a.owner && a.positionPubkey && <a href={blinkUrl(location.origin, a.owner, a.positionPubkey)} target="_blank" rel="noreferrer" className="text-up underline-offset-2 hover:underline" title="A Solana Action: sign the checked exit in any wallet, on any device">Exit from any wallet (Blink)</a>}
                     {a.sig && <a href={`https://solscan.io/tx/${a.sig}`} target="_blank" rel="noreferrer" className="text-mute underline underline-offset-2">Solscan</a>}
                   </div>
                 </div>

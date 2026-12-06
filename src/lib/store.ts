@@ -8,7 +8,7 @@ import { decodeRule, encodeRule, type ExitRule } from "./rules";
 export interface Watched { addr: string; label: string; addedAt: number }
 export interface PosRule { rule: string; label: string; eventId: string; eventTitle: string; side: "YES" | "NO"; paused?: boolean; updatedAt: number }
 export type AlertKind = "rule" | "swing" | "exit" | "info";
-export interface Alert { id: string; t: number; kind: AlertKind; title: string; body: string; eventId?: string; positionPubkey?: string; sig?: string; usd?: number; read?: boolean }
+export interface Alert { id: string; t: number; kind: AlertKind; title: string; body: string; eventId?: string; positionPubkey?: string; owner?: string; sig?: string; usd?: number; read?: boolean }
 export interface Prefs { notify: boolean; swingCents: number; leagues: string[] }
 export interface State { v: 1; wallets: Watched[]; active: string | null; defaultRule: string; rules: Record<string, PosRule>; alerts: Alert[]; prefs: Prefs }
 

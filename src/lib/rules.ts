@@ -38,7 +38,8 @@ export function decodeRule(s?: string | null): ExitRule | null {
   return m ? { kind: m[1] as RuleKind, value: Number(m[2]) / 100 } : null;
 }
 
-const side = (p: number, s: "YES" | "NO") => (s === "YES" ? p : 1 - p);
+// Rounded so a NO holder's 93c target fires when YES trades at 7c (1 - 0.07 is 0.92999... in floating point).
+const side = (p: number, s: "YES" | "NO") => Math.round((s === "YES" ? p : 1 - p) * 1e9) / 1e9;
 
 /** First moment in [from, to] where the rule is met for a holder of `holdSide` on this outcome's YES series. */
 export function firstFire(rule: ExitRule, series: PricePoint[], plays: Play[], holdSide: "YES" | "NO", from: number, to: number, swings?: Swing[]): Fire | null {
