@@ -6,8 +6,11 @@ import type { Play, Position, PricePoint } from "@/lib/types";
 import { priceAt } from "@/lib/poly";
 import { attribute } from "@/lib/swings";
 import { cents, usd } from "@/lib/fmt";
-import { RULE_PRESETS, decodeRule, describe, encodeRule, firstFire, settle, type ExitRule } from "@/lib/rules";
+import { decodeRule, describe, encodeRule, firstFire, settle, type ExitRule } from "@/lib/rules";
 import ExitPanel from "./ExitPanel";
+import { RuleChips } from "./ui";
+import Link from "next/link";
+import { pushAlert, setDefaultRule, setRule as saveRule, useStore } from "@/lib/store";
 
 type Result = { rule: string; label: string; legs: number; fired: number; helped: number; hurt: number; netUsd: number; staked: number };
 type Backtest = { games: { eventId: string }[]; results: Result[] };
@@ -19,9 +22,17 @@ export default function RuleCard({ series, plays, side, contracts, start, head, 
   series: PricePoint[]; plays: Play[]; side: "YES" | "NO"; contracts: number; start: number; head: number;
   isLive: boolean; isPost: boolean; position?: Position; label: string; periodName: (n: number) => string;
 }) {
-  const [rule, setRule] = useState<ExitRule | null>({ kind: "drop", value: 0.12 });
-  useEffect(() => { try { const r = localStorage.getItem("sideline-rule"); if (r === "off") setRule(null); else if (decodeRule(r)) setRule(decodeRule(r)); } catch { /* ignore */ } }, []);
-  const choose = (r: ExitRule | null) => { setRule(r); try { localStorage.setItem("sideline-rule", r ? encodeRule(r) : "off"); } catch { /* ignore */ } };
+  // a real position keeps its own rule (set here or on the Rules page); otherwise the default rule applies
+  const own = useStore((s) => (position ? s.rules[position.pubkey] : undefined));
+  const code = useStore((s) => {
+    const o = position ? s.rules[position.pubkey] : undefined;
+    return o?.paused ? "off" : o?.rule ?? s.defaultRule;
+  });
+  const rule = useMemo(() => (code === "off" ? null : decodeRule(code)), [code]);
+  const choose = (r: ExitRule | null) => {
+    if (position) saveRule(position.pubkey, r, { label: position.label, eventId: position.eventId, eventTitle: position.eventTitle, side: position.side });
+    else setDefaultRule(r);
+  };
 
   const swings = useMemo(() => attribute(plays, series, { top: 99 }), [plays, series]);
   const fire = useMemo(() => (rule ? firstFire(rule, series, plays, side, start, head, swings) : null), [rule, series, plays, side, start, head, swings]);
@@ -37,11 +48,13 @@ export default function RuleCard({ series, plays, side, contracts, start, head, 
     if (!fire || !isLive || told.current === `${fire.t}`) return;
     told.current = `${fire.t}`;
     try { navigator.vibrate?.([120, 60, 120]); } catch { /* ignore */ }
-    try {
-      if (typeof Notification !== "undefined" && Notification.permission === "granted")
-        new Notification(`Exit rule fired · ${label}`, { body: `${fire.reason}. Your exit is ready to sign.`, icon: "/icon.svg", tag: "rule" });
-    } catch { /* ignore */ }
-  }, [fire, isLive, label]);
+    const fresh = Date.now() / 1000 - fire.t < 20 * 60;
+    pushAlert({
+      id: `rule:${position?.pubkey ?? label}:${fire.t}`, t: Date.now(), kind: "rule",
+      title: `Exit rule fired · ${label}`, body: `${fire.reason}${fire.play ? ` on ${fire.play.type || "a play"}` : ""}. Your exit is ready to sign.`,
+      eventId: position?.eventId, positionPubkey: position?.pubkey, usd: contracts * fire.price,
+    }, fresh);
+  }, [fire, isLive, label, position, contracts]);
 
   const you = (p: number) => (side === "YES" ? p : 1 - p);
   const exitUsd = fire ? contracts * fire.price : 0;
@@ -55,15 +68,9 @@ export default function RuleCard({ series, plays, side, contracts, start, head, 
         <div className="text-[11px] uppercase tracking-wider text-mute">Exit rule</div>
         <span className={`text-[11px] font-semibold ${fire ? "text-amber" : rule ? "text-up" : "text-dim"}`}>{fire ? "FIRED" : rule ? "ARMED" : "OFF"}</span>
       </div>
-      <div className="mt-2 flex flex-wrap gap-1">
-        {RULE_PRESETS.map((p) => p.values.map((v) => {
-          const r = { kind: p.kind, value: v }; const on = rule && encodeRule(rule) === encodeRule(r);
-          const txt = p.kind === "floor" ? `< ${Math.round(v * 100)}¢` : p.kind === "lock" ? `≥ ${Math.round(v * 100)}¢` : `−${Math.round(v * 100)}¢ play`;
-          return <button key={encodeRule(r)} onClick={() => choose(r)} title={describe(r)} className={`press rounded-md border px-1.5 py-1 text-[11px] num ${on ? "border-amber text-amber" : "border-line text-mute hover:text-ink"}`}>{txt}</button>;
-        }))}
-        <button onClick={() => choose(null)} className={`press rounded-md border px-1.5 py-1 text-[11px] ${!rule ? "border-amber text-amber" : "border-line text-dim"}`}>off</button>
-      </div>
-      {rule && <p className="mt-2 text-[12px] text-ink/90">{describe(rule)} on {label}.</p>}
+      <div className="mt-2"><RuleChips value={code} onPick={choose} /></div>
+      {rule && <p className="mt-2 text-[12px] text-ink/90">{describe(rule)} on {label}.{" "}
+        <span className="text-dim">{position ? (own ? "Rule for this position." : "Your default rule.") : "Your default rule."} <Link href="/rules" className="underline underline-offset-2 hover:text-mute">Manage</Link></span></p>}
 
       {fire ? (
         <div className="rise mt-2 text-[13px] leading-snug">

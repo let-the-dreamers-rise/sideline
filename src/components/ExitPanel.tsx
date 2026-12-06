@@ -5,6 +5,7 @@ import { VersionedTransaction } from "@solana/web3.js";
 import type { Position } from "@/lib/types";
 import { usd, cents } from "@/lib/fmt";
 import { verifyExit, type Verdict } from "@/lib/verify";
+import { pushAlert } from "@/lib/store";
 
 type Sim = { ok?: boolean; units?: number | null; slot?: number; ms?: number; failedAt?: string[]; error?: string };
 
@@ -55,7 +56,10 @@ export default function ExitPanel({ p, onDone, auto }: { p: Position; onDone?: (
         body: JSON.stringify({ signedTransaction: bytesToB64(signed.serialize()), context: built.execution?.context }) });
       const j = await r.json();
       if (!r.ok || j.error) throw new Error(j.error || "Execution failed");
-      setSig(j.signature ?? null); setState("sent"); onDone?.();
+      setSig(j.signature ?? null); setState("sent");
+      pushAlert({ id: `exit:${p.pubkey}:${j.signature ?? Date.now()}`, t: Date.now(), kind: "exit", sig: j.signature, eventId: p.eventId, positionPubkey: p.pubkey, usd: proceeds,
+        title: `Exit sent · ${p.label} ${p.side}`, body: `Sold ${p.contracts.toFixed(2)} contracts near ${cents(p.sellPrice)} through Jupiter.` }, false);
+      onDone?.();
     } catch (e) { setErr((e as Error).message); setState("error"); }
   }
 

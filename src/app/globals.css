@@ -73,3 +73,5 @@ input:focus { outline: none; }
 @keyframes sweepL { from { transform: rotate(-9deg); } to { transform: rotate(7deg); } }
 @keyframes sweepR { from { transform: rotate(8deg); } to { transform: rotate(-6deg); } }
 @media (prefers-reduced-motion: reduce) { .app-atmo .beam { animation: none; } }
+.side-wallet .wallet-adapter-dropdown { width: 100%; }
+.side-wallet .wallet-adapter-button { width: 100%; justify-content: center; }

@@ -1,5 +1,4 @@
-import GameBoard from "@/components/GameBoard";
-import { Nav, Footer } from "@/components/Chrome";
+import GameRoom from "@/components/GameRoom";
 import type { Metadata } from "next";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> };
@@ -20,10 +19,6 @@ export default async function GamePage({ params, searchParams }: Props) {
   const q = await searchParams;
   const n = (v?: string) => (v && !Number.isNaN(Number(v)) ? Number(v) : undefined);
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
-      <Nav />
-      <GameBoard eventId={decodeURIComponent(id)} share={{ t: n(q.t), pick: n(q.pick), stake: n(q.stake) }} />
-      <Footer />
-    </main>
+    <GameRoom eventId={decodeURIComponent(id)} share={{ t: n(q.t), pick: n(q.pick), stake: n(q.stake) }} />
   );
 }
