@@ -7,7 +7,19 @@ Sideline is game-day mode for prediction markets on Solana. Paste any wallet (or
 Built for the Solana Request for Startups item **"Game-day mode for prediction markets"**, for the Solana Perps & Prediction Markets hackathon (Dec 2026).
 
 - **Live app:** https://sideline-smoky.vercel.app (landing) · https://sideline-smoky.vercel.app/app (replays and the wallet screen) · https://sideline-smoky.vercel.app/w/demo (a real wallet holding live positions right now)
-- **Pitch video:** see the submission page (source for the video is in [`video/`](video))
+- **Pitch video (2:32) and technical walkthrough:** linked on the submission page; source in [`video/`](video)
+
+## For judges: how Sideline meets the criteria
+Main track ("could this be a real product people will actually use?"):
+
+| Criterion | Where to see it |
+|---|---|
+| **A real user and a real problem** | Fans who hold prediction-market positions during live games. The price moves on every play, and they have no single place that ties the move to the play, says what it did to their money, and gets them out. This is the Solana Request for Startups item "Game-day mode for prediction markets" (Kyle Samani): "one place to track bets, follow the games, and discover related markets". |
+| **A working end-to-end demo** | Open https://sideline-smoky.vercel.app/w/demo with no wallet and no sign-up. You see a real mainnet wallet's positions next to their live games, each swing pinned to its play, and a real Jupiter exit built and checked before signing. Finished games can be replayed at https://sideline-smoky.vercel.app/app. |
+| **Why it belongs on Solana** | Positions are public Solana accounts, read in one call and streamed live through `programSubscribe` (`/api/stream/[addr]`), as the RFS asks ("RPC subscriptions for position updates"). The exit is one Solana transaction signed in the holder's own wallet, and it is also a Solana Action (Blink) any wallet can open. It uses existing trading and resolution through Jupiter Prediction, as the RFS says to ("integrate an existing market's trading and resolution APIs first"). |
+| **Quality of execution** | A full app with 8 pages. Every exit passes a 7-check pre-sign verifier, including a mainnet dry run. There are 38 tests, including property tests over 2,000 random games and verifier fuzzing, and CI runs on every push. |
+
+RFS risks, addressed: **sports data licensing**: plays come from a public feed and are shown only as context for a user's own position; a licensed feed is the production step. **Eligibility and jurisdiction**: trading goes through Jupiter, which applies its own region rules; Sideline never takes custody or routes orders.
 
 ## What you can do with it today
 | | What happens | Source |
