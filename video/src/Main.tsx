@@ -2,6 +2,7 @@ import React from 'react';
 import { AbsoluteFill, Audio, Sequence, interpolate, staticFile } from 'remotion';
 import { beatF, clamp } from './theme';
 import { Brand, ColdOpen, Outro, Problem, QUAKE_AT, Replay, REPLAY_A, SeismoScene, Vision, VISION_CARDS } from './scenes';
+import VO from './vo.json';
 import { APP_PAGES, AppTour, Exit2, EXIT_CHECKS_AT, Live, LIVE_CUT, LIVE_R2, LIVE_SWING } from './scenes2';
 
 // Single source of truth for the timeline. Shot boundaries sit on the 123 BPM grid (beatF).
@@ -64,6 +65,12 @@ const duck = (f: number) => {
   for (const x of SFX) { const k = f - x.at; if (k > -14 && k < 20) d = Math.min(d, interpolate(k, [-14, -4, 8, 20], [1, 0.5, 0.5, 1], clamp)); }
   return d;
 };
+// Voiceover: music sits ~7 dB lower under each line, with short ramps.
+const voDuck = (f: number) => {
+  let d = 1;
+  for (const v of VO) { const a = v.frame, b = v.frame + v.dur; if (f > a - 12 && f < b + 15) d = Math.min(d, interpolate(f, [a - 12, a, b, b + 15], [1, 0.45, 0.45, 1], clamp)); }
+  return d;
+};
 
 export const Main: React.FC<{ bgm: boolean }> = ({ bgm }) => (
   <AbsoluteFill style={{ background: '#0b0d10' }}>
@@ -78,8 +85,11 @@ export const Main: React.FC<{ bgm: boolean }> = ({ bgm }) => (
     <Sequence from={s.vision.from} durationInFrames={s.vision.dur}><Vision dur={s.vision.dur} /></Sequence>
     <Sequence from={s.outro.from} durationInFrames={s.outro.dur}><Outro dur={s.outro.dur} /></Sequence>
     {bgm && (
-      <Audio src={staticFile('bgm-tech-house.mp3')} volume={(f) => 0.34 * duck(f) * interpolate(f, [0, 20, TOTAL - 75, TOTAL], [0, 1, 1, 0], clamp)} />
+      <Audio src={staticFile('bgm-tech-house.mp3')} volume={(f) => 0.34 * Math.min(duck(f), voDuck(f)) * interpolate(f, [0, 20, TOTAL - 75, TOTAL], [0, 1, 1, 0], clamp)} />
     )}
+    {VO.map((v, i) => (
+      <Sequence key={'vo' + i} from={v.frame} durationInFrames={v.dur}><Audio src={staticFile('vo/' + v.src)} volume={1} /></Sequence>
+    ))}
     {SFX.map((x, i) => (
       <Sequence key={i} from={SFX_FROM[i]} durationInFrames={x.dur ?? 60}><Audio src={staticFile('sfx/' + x.src)} volume={x.volume} /></Sequence>
     ))}
