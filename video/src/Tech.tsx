@@ -2,6 +2,7 @@ import React from 'react';
 import { AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import { C, F, EASE_MOVE, clamp, tw } from './theme';
 import { Caption, CapScrim, Logo, Stage } from './common';
+import VO from './vo-tech.json';
 import { GAME, GOALS, fmtC, priceAt, stepD } from './data';
 
 // Technical walkthrough (submission slot 2, ≤5 min). Same skin as the pitch; every value on screen is real:
@@ -301,6 +302,39 @@ const Exit: React.FC<{ dur: number }> = ({ dur }) => {
   );
 };
 
+
+// ---------- S6b trust, Blink, keeper, tests (added Dec 8) ----------
+const Trust: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const rows = [
+    ['Verify', 'src/lib/verify.ts · fee payer, signers, programs, exact position, fee cap, fresh blockhash + mainnet dry run', C.up],
+    ['Blink', 'every exit is a Solana Action · /actions.json · sign from any wallet', C.sky],
+    ['Keeper', 'Postgres pg_cron every minute → exit rules on live bids → Web Push, app closed', C.amber],
+    ['Tests', '38 tests · property tests over 2,000 random games · CI on every push', C.ink],
+  ] as const;
+  return (
+    <AbsoluteFill style={{ opacity: fade(f, dur) }}>
+      <Kicker n="06" text="Checked before you sign, alerts while you're away" />
+      <div style={{ position: 'absolute', left: 110, top: 230, width: 1700 }}>
+        {rows.map(([k, v, c], i) => {
+          const a = tw(f, 20 + i * 190, 40 + i * 190);
+          return (
+            <div key={k} style={{ display: 'flex', gap: 40, padding: '26px 0', borderTop: `1px solid ${C.line}`, opacity: a }}>
+              <div style={{ width: 220, flexShrink: 0, fontFamily: F.mono, fontSize: 30, color: c, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{k}</div>
+              <div style={{ fontFamily: F.sans, fontSize: 36, color: C.ink, lineHeight: 1.25 }}>{v}</div>
+            </div>
+          );
+        })}
+      </div>
+      <CapScrim />
+      <Caption items={[
+        { from: 20, to: 360, kicker: 'live on production', text: 'Nothing reaches your wallet until seven checks pass.' },
+        { from: 375, to: dur - 20, text: 'Exit rules keep watching after you close the tab.' },
+      ]} />
+    </AbsoluteFill>
+  );
+};
+
 // ---------- S7 replay + honesty ----------
 const Honest: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
@@ -312,13 +346,13 @@ const Honest: React.FC<{ dur: number }> = ({ dur }) => {
   ] as const;
   return (
     <AbsoluteFill style={{ opacity: fade(f, dur) }}>
-      <Kicker n="06" text="What is real, and the edges" />
+      <Kicker n="07" text="What is real, and the edges" />
       <div style={{ position: 'absolute', left: 110, top: 230, width: 1700 }}>
         {rows.map(([k, v, c], i) => {
           const a = tw(f, 20 + i * 40, 40 + i * 40);
           return (
             <div key={k} style={{ display: 'flex', gap: 40, padding: '26px 0', borderTop: `1px solid ${C.line}`, opacity: a }}>
-              <div style={{ width: 220, fontFamily: F.mono, fontSize: 30, color: c, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{k}</div>
+              <div style={{ width: 220, flexShrink: 0, fontFamily: F.mono, fontSize: 30, color: c, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{k}</div>
               <div style={{ fontFamily: F.sans, fontSize: 38, color: C.ink, lineHeight: 1.25 }}>{v}</div>
             </div>
           );
@@ -345,8 +379,13 @@ const End: React.FC<{ dur: number }> = ({ dur }) => {
 
 const S = [
   ['title', Title, 150], ['arch', Arch, 540], ['read', Read, 510], ['attr', Attribution, 720],
-  ['stream', Stream, 660], ['exit', Exit, 540], ['honest', Honest, 450], ['end', End, 210],
+  ['stream', Stream, 660], ['exit', Exit, 540], ['trust', Trust, 780], ['honest', Honest, 450], ['end', End, 210],
 ] as const;
+const voDuck = (f: number) => {
+  let d = 1;
+  for (const v of VO) { const a = v.frame, b = v.frame + v.dur; if (f > a - 12 && f < b + 15) d = Math.min(d, interpolate(f, [a - 12, a, b, b + 15], [1, 0.55, 0.55, 1], clamp)); }
+  return d;
+};
 export const TECH_TOTAL = S.reduce((a, s) => a + s[2], 0);
 
 export const Tech: React.FC<{ bgm: boolean }> = ({ bgm }) => {
@@ -357,7 +396,8 @@ export const Tech: React.FC<{ bgm: boolean }> = ({ bgm }) => {
         const from = at; at += dur;
         return <Sequence key={k} from={from} durationInFrames={dur}><Comp dur={dur} /></Sequence>;
       })}
-      {bgm && <Audio src={staticFile('bgm-tech-house.mp3')} volume={(fr) => 0.16 * interpolate(fr, [0, 30, TECH_TOTAL - 90, TECH_TOTAL], [0, 1, 1, 0], clamp)} loop />}
+      {VO.map((v, i) => <Sequence key={'vo' + i} from={v.frame} durationInFrames={v.dur}><Audio src={staticFile('vo-tech/' + v.src)} /></Sequence>)}
+      {bgm && <Audio src={staticFile('bgm-tech-house.mp3')} volume={(fr) => 0.16 * voDuck(fr) * interpolate(fr, [0, 30, TECH_TOTAL - 90, TECH_TOTAL], [0, 1, 1, 0], clamp)} loop />}
     </Stage>
   );
 };
