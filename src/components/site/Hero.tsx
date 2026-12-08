@@ -4,6 +4,7 @@ import Link from "next/link";
 import { animate, motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform } from "motion/react";
 import { Reveal, useReduce } from "./Motion";
 import Floodlight from "@/components/Floodlight";
+import DotAthlete from "./DotAthlete";
 import { CONTRACTS, GAME, QUAKES, STAKE, T0, T1, fmtC, fmtUsd, noisePath, priceAt, stepPath } from "./trace";
 
 const W = 1000, H = 360, PAD = 24;
@@ -78,6 +79,9 @@ export default function Hero() {
           <div className="vignette" />
           <div className="horizon" />
         </div>
+        <div aria-hidden className="pointer-events-none absolute right-[-4vw] top-[150px] h-[250px] w-[62vw] opacity-50 sm:h-[340px] lg:hidden">
+          <DotAthlete pulse={state.hit} />
+        </div>
         <div className="wrap relative flex min-h-svh flex-col justify-start pb-10 pt-20 md:justify-center md:pt-28">
           <div className="grid gap-6 lg:grid-cols-[1fr_340px] lg:items-end">
             <div>
@@ -85,8 +89,14 @@ export default function Hero() {
               <p className="eyebrow mt-6">Game-day mode for prediction markets · Solana</p>
               <Reveal as="h1" className="h1 mt-4 max-w-[14ch] !text-[clamp(44px,7.4vw,96px)]" text={"Every play moves\nyour money."} />
               <Reveal as="p" className="serif mt-2 text-[clamp(26px,3.6vw,48px)] italic leading-tight text-[var(--ink-2)]" text="Sideline tells you which one." delay={4} />
+              <div className="mt-6 hidden flex-wrap gap-3 lg:flex">
+                <a href="#replay" className="btn btn-primary">Watch a real replay <span className="arr" aria-hidden>→</span></a>
+                <Link href="/app" className="btn btn-ghost">Open the app</Link>
+              </div>
             </div>
-            <div className="hidden lg:block lg:pb-3"><Pitch /></div>
+            <div aria-hidden className="relative hidden self-stretch lg:block">
+              <div className="pointer-events-none absolute -bottom-6 -left-24 -right-16 -top-36"><DotAthlete pulse={state.hit} /></div>
+            </div>
           </div>
 
           <div className="mt-8 grid items-stretch gap-6 lg:grid-cols-[1fr_340px]">

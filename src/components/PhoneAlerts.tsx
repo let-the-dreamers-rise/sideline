@@ -40,7 +40,7 @@ export default function PhoneAlerts() {
           <span className={`h-1.5 w-1.5 rounded-full ${st === "on" ? "bg-up animate-pulse" : "bg-mute"}`} />
           {st === "on" ? "On for this device" : st === "loading" ? "Checking…" : "Off"}
         </span>
-        {st === "off" && <button disabled={busy || !active} onClick={() => run(enablePhone)} className={`${btn} bg-amber text-black`}>Alert this phone when a rule fires</button>}
+        {st === "off" && <button disabled={busy || !active} onClick={() => run(enablePhone)} className={`${btn} bg-amber text-black`}>Alert this device when a rule fires</button>}
         {st === "on" && <>
           <button disabled={busy} onClick={() => run(async () => { if (!(await testPhone())) return "The test alert did not go through."; setNote("Sent. It should arrive in a few seconds, even if you close this tab."); })} className={`${btn} border border-line text-ink`}>Send a test alert</button>
           <button disabled={busy} onClick={() => run(disablePhone)} className={`${btn} text-mute underline`}>Turn off</button>
