@@ -34,17 +34,18 @@ begin
   values (p_sub->>'endpoint', p_owner, p_sub, coalesce(p_default,'drop:12'), coalesce(p_rules,'{}'::jsonb))
   on conflict (endpoint) do update set owner = excluded.owner, sub = excluded.sub, default_rule = excluded.default_rule, rules = excluded.rules,
     state = case when sideline.watches.owner = excluded.owner then sideline.watches.state else '{}'::jsonb end, updated_at = now();
-  if (select count(*) from sideline.watches) > 500 then raise exception 'keeper full'; end if;
+  if (select count(*) from sideline.watches where sub ? 'endpoint') > 500 then raise exception 'keeper full'; end if;
 end $$;
 
 create or replace function public.sideline_unwatch(p_endpoint text)
-returns void language sql security definer set search_path = '' as $$ delete from sideline.watches where endpoint = p_endpoint $$;
+returns void language sql security definer set search_path = '' as $$
+  update sideline.watches set sub = '{}'::jsonb, rules = '{}'::jsonb, state = '{}'::jsonb, updated_at = now() where endpoint = p_endpoint $$;
 
 create or replace function public.sideline_due(p_secret text)
 returns setof sideline.watches language plpgsql security definer set search_path = '' as $$
 begin
   if p_secret is distinct from (select v from sideline.config where k = 'secret') then raise exception 'denied'; end if;
-  return query select * from sideline.watches order by checked_at nulls first limit 25;
+  return query select * from sideline.watches where sub ? 'endpoint' order by checked_at nulls first limit 25;
 end $$;
 
 create or replace function public.sideline_save(p_secret text, p_endpoint text, p_state jsonb, p_sent int)
@@ -65,7 +66,7 @@ end $$;
 create or replace function public.sideline_stats()
 returns json language sql security definer set search_path = '' as $$
   select json_build_object(
-    'watches', (select count(*) from sideline.watches),
+    'watches', (select count(*) from sideline.watches where sub ? 'endpoint'),
     'alertsSent', (select coalesce(sum(alerts_sent),0) from sideline.watches),
     'lastTick', (select max(at) from sideline.ticks),
     'ticks24h', (select count(*) from sideline.ticks where at > now() - interval '24 hours'),
